@@ -104,9 +104,12 @@ La fenêtre « Projets perso » est **retirée du site** en attendant tes infos.
 
 ## Mettre en ligne (GitHub Pages, gratuit)
 
-Le dossier est suivi par **Git** depuis le 07/12/2026 : chaque version enregistrée (un « commit ») est gardée, on peut toujours revenir en arrière.
+**Le site est en ligne : https://venixryf.github.io** (depuis le 07/12/2026).
+Le code est sur GitHub : https://github.com/venixryf/venixryf.github.io
 
-**Une seule fois :**
+Le dossier est suivi par **Git** : chaque version enregistrée (un « commit ») est gardée, on peut toujours revenir en arrière.
+
+**Une seule fois (déjà fait) :**
 1. Créer un compte sur github.com, avec la **double authentification** (Settings → Password and authentication).
 2. Créer un dépôt **public** nommé exactement `ton-pseudo.github.io`, sans README ni licence.
 3. Relier le dossier au dépôt et envoyer (Claude peut le faire avec toi) :
