@@ -1,0 +1,128 @@
+# Portfolio de Lucas R. : « Du câble au terminal »
+
+Site statique : du HTML, du CSS et du JavaScript, sans rien à installer.
+Pour le voir : **double-clique sur `index.html`**.
+
+L’ancienne version (faite avec ChatGPT) est conservée telle quelle dans `Desktop\SITE LR\`.
+
+---
+
+## Le récit
+
+La page raconte le parcours comme un signal qui voyage :
+
+| Section | Ce qu’elle dit | Ce qui bouge |
+|---|---|---|
+| Accueil | Qui je suis + 3 chiffres clés du CV | Un câble part d’un switch et se branche sur un terminal |
+| Acte 1 · Le câble | Ipsilan Networks, VINCI pour Thales (couches OSI 1 → 2) | Un câble violet se remplit au défilement ; la baie se câble, le plan se dessine |
+| Le branchement | Le tournant de 2022 | La prise avance avec le défilement, se branche, le terminal démarre |
+| Acte 2 · Le terminal | UBIKA, ALP, SJT Formation (couches OSI 3 → 7) | Chaque étape est une fenêtre de terminal ; démo WAF interactive |
+| 03 Outils | Le modèle OSI couche par couche, puis les compétences du CV | Les couches s’empilent, un signal remonte de la couche 1 à la 7 |
+| 04 Ce que j’aime | Projets perso, contenu, HOH, curiosités | Égaliseur, cartes au survol |
+| 05 La suite | Le stage de 490 h | Frise des 3 périodes |
+| Contact | E-mail, LinkedIn, TryHackMe + mini-terminal | Le visiteur tape des commandes |
+
+Tout le contenu vient de ton dernier CV (23/11/2026, rangé dans ton dossier école).
+Sur le site, le nom affiché est toujours « Lucas R. ».
+
+## Les fichiers
+
+```
+Portfolio/
+├── index.html       le CONTENU : tous les textes, dans l’ordre de la page
+├── css/style.css    l’APPARENCE : couleurs, polices, mise en page, animations
+├── js/main.js       les animations liées au DÉFILEMENT + la démo WAF
+├── js/terminal.js   le MINI-TERMINAL de la section Contact
+└── assets/          (vide pour l’instant) images, polices…
+```
+
+Chaque fichier commence par un sommaire, et chaque partie est commentée.
+
+## Modifier le site
+
+- **Changer un texte** : ouvre `index.html`, cherche la phrase (Ctrl+F), remplace-la. Les grandes parties sont signalées par des commentaires `<!-- ACTE 1 : LE CÂBLE -->`, etc.
+- **Changer une couleur** : `css/style.css`, partie 1 « Réglages ». Par exemple `--green: #b8ff5a;` change le vert partout.
+- **Ajouter une commande au terminal** : `js/terminal.js`, dans `commandes`, copie une ligne existante :
+  ```js
+  hoh: () => ['Ambassadeur de HOH, un festival de hard techno.'],
+  ```
+  Commandes actuelles : `aide`, `whoami`, `parcours`, `osi`, `outils`, `projets`, `stage`, `contact`, `clear`, et quelques surprises (`ping`, `sudo`, `ls`, `exit`).
+- **Modifier une couche OSI** : dans `index.html`, cherche `name="osi"`. Chaque couche est un bloc `<details>` :
+  ```html
+  <details class="osi-layer" name="osi" style="--n:3">
+    <summary> numéro, nom, rôle </summary>
+    <div class="osi-detail"> exemples + « Chez moi » </div>
+  </details>
+  ```
+  `--n` est le numéro de la couche : il choisit la couleur (du violet en haut au vert en bas) et l’ordre de l’animation.
+- **Changer un lien** (LinkedIn, TryHackMe) : dans `index.html` (section Contact) **et** en haut de `js/terminal.js` (`LINKEDIN`, `TRYHACKME`).
+
+## Comment marchent les animations (4 techniques)
+
+1. **Apparition au défilement.** Un « observateur » (`IntersectionObserver`) prévient quand un bloc entre à l’écran. JavaScript lui ajoute la classe `is-visible`, et le CSS fait la transition (fondu, glissement).
+2. **Animations qui suivent le défilement.** À chaque image, `main.js` calcule où on en est et écrit une valeur entre 0 et 1 dans une variable CSS : `--p` pour le câble, `--k` pour la prise. Le CSS s’en sert pour remplir le câble ou faire avancer la prise.
+3. **Le trait qui se dessine.** Pour les SVG (câble de l’accueil, plan électrique) : le trait est découpé en un seul tiret, décalé de toute sa longueur (`stroke-dashoffset`), puis on ramène le décalage à 0.
+4. **La démo WAF.** Chaque requête est un petit élément créé par JavaScript et animé avec `element.animate()`.
+
+**Le modèle OSI, sans JavaScript.** La pile de couches n’utilise que du HTML et du CSS :
+- `<details>` / `<summary>` : le navigateur gère seul l’ouverture, la fermeture, le clavier (Entrée, Espace) et les lecteurs d’écran.
+- `name="osi"` sur toutes les couches : en ouvrir une referme les autres (un « accordéon »).
+- `color-mix()` mélange le violet et le vert selon `--n` : chaque couche a sa teinte, calculée par le CSS.
+- L’animation `climb` allume les couches l’une après l’autre, de 1 à 7 : c’est le trajet d’une donnée qui remonte la pile.
+- La couche 8 « ??? » est un clin d’œil : elle n’existe pas dans le modèle officiel. C’est l’humain, celui qu’on accompagne en démo ou en télétravail.
+
+Aucune bibliothèque externe : le site pèse environ 100 Ko, plus les polices.
+
+## Accessibilité
+
+- **Mouvement réduit** : si le visiteur a coupé les animations dans son système, tout s’affiche d’emblée, sans mouvement. Pour voir cette version : ajoute `?calme` à l’adresse.
+- **Clavier** : la touche Tab passe partout. Le premier élément est « Aller au contenu ». Échap ferme le menu mobile.
+- **Lecteurs d’écran** : les dessins décoratifs sont masqués (`aria-hidden`), les animations ont un texte équivalent.
+- **Sans JavaScript** : tout le contenu reste visible.
+
+## Sécurité
+
+- **Mini-terminal** : ce que tape le visiteur est affiché avec `textContent` (comme du texte), jamais avec `innerHTML` (comme du code). Sinon, quelqu’un pourrait injecter du code dans la page (faille XSS). Test fait : `<img src=x onerror=alert(1)>` s’affiche comme du texte, sans être exécuté.
+- **Liste des invités (CSP)** : en haut de `index.html`, la balise `Content-Security-Policy` dit au navigateur quelles sources sont autorisées : les fichiers du site, les polices Google, et le petit script d’une ligne reconnu par son empreinte `sha256`. Si un jour du code étranger se glissait dans la page, le navigateur refuserait de l’exécuter.
+  Si tu modifies ce petit script, recalcule son empreinte (PowerShell, Git Bash) :
+  `printf "%s" "le script" | openssl dgst -sha256 -binary | base64`
+- **Liens externes** : ils s’ouvrent dans un nouvel onglet avec `rel="noopener"`, pour que le site visité ne puisse pas agir sur le tien.
+- **`.gitignore`** : la liste des fichiers que Git n’envoie jamais en ligne (fichiers Windows, PDF, documents Word).
+- **Pas de serveur, pas de base de données, pas de mot de passe** : il n’y a rien à pirater côté site. Ce qu’il faut protéger, c’est ton **compte GitHub** (mot de passe unique + double authentification).
+
+## À compléter avant publication
+
+Les emplacements sont encadrés en jaune pointillé sur la page.
+
+- [ ] **Projets perso** : choisir lesquels montrer, et pour chacun : ton rôle, un lien, une image.
+  Candidats : Lab IA, Atelier Docs, Lab Kubernetes, Agent IA (Hermes / Open Claw), E-commerce.
+- [ ] **E-commerce** : nom, lien, ce que tu as fait.
+- [ ] **Agent IA (Hermes / Open Claw)** : une phrase de description.
+- [ ] Retirer les mentions « à valider » / « à compléter ».
+- [ ] Cliquer une fois sur les liens LinkedIn et TryHackMe pour vérifier qu’ils mènent bien à tes profils.
+- [ ] Vérifier la fluidité des animations dans ton propre Chrome (l’aperçu de Claude est trop lent pour en juger).
+
+## Mettre en ligne (GitHub Pages, gratuit)
+
+Le dossier est suivi par **Git** depuis le 07/12/2026 : chaque version enregistrée (un « commit ») est gardée, on peut toujours revenir en arrière.
+
+**Une seule fois :**
+1. Créer un compte sur github.com, avec la **double authentification** (Settings → Password and authentication).
+2. Créer un dépôt **public** nommé exactement `ton-pseudo.github.io`, sans README ni licence.
+3. Relier le dossier au dépôt et envoyer (Claude peut le faire avec toi) :
+   `git remote add origin https://github.com/ton-pseudo/ton-pseudo.github.io.git`, puis `git push -u origin main`.
+   Au premier envoi, une fenêtre s’ouvre pour te connecter à GitHub.
+4. Sur GitHub : Settings → Pages → « Deploy from a branch », branche `main`, dossier `/ (root)`, Save. Puis cocher **Enforce HTTPS**.
+5. Le site est en ligne à `https://ton-pseudo.github.io` en une à deux minutes.
+
+**À chaque modification**, dans ce dossier :
+- `git add .` : prépare les fichiers modifiés ;
+- `git commit -m "Ce que j’ai changé"` : enregistre une version ;
+- `git push` : envoie sur GitHub, qui remet le site à jour tout seul.
+
+Attention : ce qui a été envoyé une fois reste dans l’historique, même supprimé ensuite. Ne mets jamais de document personnel dans ce dossier (le `.gitignore` bloque déjà les PDF et les fichiers Word).
+
+## Prochaines étapes possibles
+
+1. Héberger les polices dans `assets/fonts` (plus rapide, et plus aucune demande envoyée à Google).
+2. Une vérification automatique à chaque envoi (GitHub Actions) : liens cassés, accessibilité. Un vrai pipeline CI/CD, à montrer en entretien.

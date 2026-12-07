@@ -1,0 +1,14 @@
+# Fichiers que Git ne doit jamais envoyer en ligne.
+
+# Fichiers que Windows crée tout seul dans les dossiers
+Thumbs.db
+desktop.ini
+
+# Brouillons et copies de sauvegarde
+*.bak
+*.tmp
+~$*
+
+# Documents personnels : ils n'ont rien à faire sur le site
+*.pdf
+*.docx

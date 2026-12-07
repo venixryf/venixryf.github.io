@@ -1,0 +1,1104 @@
+/* ==========================================================
+   style.css : l’apparence du portfolio
+   ----------------------------------------------------------
+   Écrit « mobile d’abord » : les règles de base sont pour
+   les petits écrans ; les grands écrans sont en section 16.
+
+   Sommaire
+    1. Réglages (couleurs, polices, tailles)
+    2. Bases
+    3. En-tête et menu
+    4. Petits éléments réutilisés (boutons, étiquettes…)
+    5. Accueil
+    6. Les actes et le câble qui suit le défilement
+    7. Acte 1 : le câble (baie de brassage, plan)
+    8. Le branchement
+    9. Acte 2 : le terminal (fenêtres, démo WAF…)
+   10. Ce que j’aime
+   11. Boîte à outils (modèle OSI + compétences)
+   12. La suite (stage)
+   13. Contact et mini-terminal
+   14. Pied de page, bouton flottant
+   15. Apparitions au défilement
+   16. Écrans moyens et grands
+   17. Mouvement réduit
+   ========================================================== */
+
+
+/* 1. RÉGLAGES ---------------------------------------------- */
+/* Change une couleur ici : elle change partout sur le site. */
+:root {
+  --ink: #100d18;         /* fond principal */
+  --panel: #171321;       /* fond des cartes */
+  --panel-2: #1f1a2b;
+  --line: #352d42;        /* traits et bordures */
+  --paper: #f1edf7;       /* texte principal */
+  --muted: #bdb5ca;       /* texte secondaire */
+  --quiet: #8f879d;       /* petites mentions */
+  --purple: #a56cff;      /* couleur du « câble » */
+  --green: #b8ff5a;       /* couleur du « terminal » */
+  --green-ink: #17220d;   /* texte posé sur du vert */
+  --red: #ff6b7a;
+  --amber: #ffcf66;       /* ce qui est « en cours » ou « à compléter » */
+
+  --f-display: "Space Grotesk", system-ui, sans-serif;
+  --f-text: "DM Sans", system-ui, sans-serif;
+  --f-mono: "DM Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --wrap: 1160px;                    /* largeur maximale du contenu */
+  --gutter: clamp(20px, 5vw, 56px);  /* marges sur les côtés */
+  --radius: 14px;
+  --header: 64px;
+  --track-pad: 44px;                 /* place réservée au câble, à gauche */
+}
+
+
+/* 2. BASES ------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header) + 16px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: 400 1.0625rem/1.65 var(--f-text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+em { font-style: normal; }
+
+h1, h2, h3 {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+::selection { background: var(--green); color: var(--green-ink); }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
+
+/* Sur mobile, une seule colonne qui ne déborde jamais de l’écran */
+.hero-inner, .step, .love-grid, .suite-grid, .contact-grid { grid-template-columns: minmax(0, 1fr); }
+
+/* Texte lu par les lecteurs d’écran, mais invisible à l’écran */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Lien « Aller au contenu » : n’apparaît qu’au clavier (touche Tab) */
+.skip-link {
+  position: absolute; left: 16px; top: -60px; z-index: 100;
+  padding: 10px 16px; border-radius: 8px;
+  background: var(--green); color: var(--green-ink);
+  font-weight: 700; text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+
+/* 3. EN-TÊTE ET MENU --------------------------------------- */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; gap: 12px;
+  height: var(--header);
+  padding-inline: var(--gutter);
+  background: #100d18e8;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #ffffff12;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex: none; }
+.brand-mark {
+  display: grid; place-items: center;
+  width: 34px; height: 34px;
+  border: 1px solid #a56cff80; border-radius: 9px;
+  font: 500 14px var(--f-mono); color: var(--green);
+}
+.brand-name { font: 700 15px var(--f-display); letter-spacing: .04em; }
+.accent { color: var(--green); }
+
+.menu-btn {
+  margin-left: auto;
+  min-height: 40px; padding: 8px 14px;
+  border: 1px solid #ffffff2e; border-radius: 8px;
+  background: transparent; color: var(--paper);
+  font: 500 14px var(--f-mono); cursor: pointer;
+}
+html:not(.js) .menu-btn { display: none; }
+
+/* Sur mobile, le menu est un panneau qui s’ouvre sous l’en-tête */
+.nav {
+  position: absolute; top: 100%; left: 0; right: 0;
+  display: none; flex-direction: column;
+  padding: 8px var(--gutter) 16px;
+  background: #100d18f7;
+  border-bottom: 1px solid #ffffff12;
+}
+.nav.is-open { display: flex; }
+.nav a {
+  padding: 12px 4px;
+  font-size: 15px; color: var(--muted);
+  text-decoration: none; border-radius: 8px;
+}
+.nav a span { font: 12px var(--f-mono); color: var(--purple); margin-right: 8px; }
+.nav a:hover, .nav a[aria-current] { color: var(--green); }
+
+.nav-contact {
+  flex: none;
+  padding: 8px 14px;
+  border: 1px solid #b8ff5a80; border-radius: 8px;
+  color: var(--green); font-size: 14px; text-decoration: none;
+  transition: background .2s, color .2s;
+}
+.nav-contact:hover { background: var(--green); color: var(--green-ink); }
+
+
+/* 4. PETITS ÉLÉMENTS RÉUTILISÉS ------------------------------ */
+.kicker {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  font: 500 13px var(--f-mono); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--muted);
+}
+.kicker b { color: var(--purple); font-weight: 500; }
+
+/* Point vert qui « respire » */
+.dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 4px #b8ff5a26;
+  animation: pulse 2.2s infinite;
+}
+
+.btn {
+  display: inline-flex; align-items: center; gap: 12px;
+  min-height: 48px; padding: 12px 20px;
+  border: 1px solid transparent; border-radius: 10px;
+  font: 700 15px var(--f-text); text-decoration: none;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s, background .2s, color .2s, border-color .2s;
+}
+.btn--green { background: var(--green); color: var(--green-ink); }
+.btn--green:hover { transform: translateY(-2px); box-shadow: 0 10px 30px -8px #b8ff5a80; }
+.btn--ghost {
+  background: transparent; color: var(--paper);
+  border-color: #ffffff2e;
+  font-family: var(--f-mono); font-weight: 500;
+}
+.btn--ghost:hover { border-color: var(--green); color: var(--green); }
+.btn--small { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.tags li {
+  padding: 5px 11px;
+  border: 1px solid var(--line); border-radius: 999px;
+  font: 13px var(--f-mono); color: var(--muted);
+}
+
+/* Curseur de terminal qui clignote */
+.cursor {
+  display: inline-block;
+  width: .55em; height: 1em;
+  margin-left: .1em;
+  vertical-align: -0.14em;
+  background: currentColor;
+  animation: blink 1.1s steps(1) infinite;
+}
+
+/* Emplacement à compléter (bien visible, pour ne pas l’oublier) */
+.todo {
+  margin: 14px 0 4px;
+  padding: 10px 12px;
+  border: 1px dashed var(--amber); border-radius: 8px;
+  color: var(--amber);
+  font: 13px/1.5 var(--f-mono);
+}
+.badge {
+  display: inline-block; margin-top: 12px;
+  padding: 3px 9px;
+  border: 1px dashed var(--amber); border-radius: 999px;
+  font: 12px var(--f-mono); color: var(--amber);
+}
+
+
+/* 5. ACCUEIL ----------------------------------------------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip; /* le halo ne doit pas dépasser sur le côté */
+  padding-block: 48px 72px;
+}
+/* Quadrillage et halo violet en fond */
+.hero::before {
+  content: "";
+  position: absolute; inset: 0; z-index: -1;
+  background-image:
+    linear-gradient(#b5a4cf14 1px, transparent 1px),
+    linear-gradient(90deg, #b5a4cf14 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 70% 40%, #000 0%, transparent 70%);
+}
+.hero::after {
+  content: "";
+  position: absolute; z-index: -1;
+  width: 520px; height: 520px; right: -120px; top: 10%;
+  border-radius: 50%;
+  background: radial-gradient(#7d44d933, transparent 65%);
+  pointer-events: none;
+}
+
+.hero-inner { display: grid; gap: 48px; align-items: center; }
+
+.hero h1 {
+  margin: 22px 0 24px;
+  font-size: clamp(44px, 7.4vw, 92px);
+  line-height: .98;
+  letter-spacing: -.045em;
+}
+.hero-line { display: block; }
+.hero-line--term {
+  font-family: var(--f-mono); font-weight: 500;
+  letter-spacing: -.06em;
+  color: var(--green);
+}
+.hero-intro { max-width: 34em; color: var(--muted); font-size: 1.125rem; }
+.hero-intro strong { color: var(--paper); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+
+.hero-stats {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px;
+  margin-top: 36px; padding-top: 20px;
+  border-top: 1px solid #ffffff14;
+}
+.hero-stats li { display: grid; align-content: start; font-size: .92rem; line-height: 1.35; color: var(--muted); }
+.hero-stats b { font: 600 26px/1.2 var(--f-display); letter-spacing: -.02em; color: var(--paper); }
+
+.hero-visual { width: min(100%, 470px); justify-self: center; }
+
+/* Dessin SVG de l’accueil */
+.sw-body { fill: var(--panel); stroke: #a56cff66; stroke-width: 1.5; }
+.svg-label { font: 500 12px var(--f-mono); fill: var(--quiet); letter-spacing: .08em; }
+.svg-label--green { fill: var(--green); }
+.sw-port { fill: #0b0910; stroke: #4a405a; }
+.led { fill: #3b3448; }
+.led--on { fill: var(--green); }
+.led--blink { fill: var(--green); animation: led 1.6s steps(1) infinite var(--d, 0s); }
+.sw-plug { fill: var(--purple); }
+
+.hero-cable {
+  fill: none; stroke: var(--purple); stroke-width: 7; stroke-linecap: round;
+  /* Astuce du « trait qui se dessine » : le trait est découpé en un seul tiret
+     décalé de toute sa longueur, puis on ramène le décalage à 0. */
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: draw 1.4s .3s cubic-bezier(.6, 0, .2, 1) forwards;
+}
+.cable-end { opacity: 0; animation: fade .3s 1.6s forwards; }
+.packet { fill: var(--green); filter: drop-shadow(0 0 6px var(--green)); }
+
+.term-body { fill: #0c0a12; stroke: #3a3148; }
+.term-bar { stroke: #3a3148; }
+.term-dot { fill: #3a3148; }
+.term-dot--on { fill: var(--green); }
+.term-title { font: 12px var(--f-mono); fill: var(--quiet); }
+.term-line { font: 15px var(--f-mono); fill: var(--paper); opacity: 0; animation: fade .4s forwards var(--d, 0s); }
+.term-line .p { fill: var(--purple); }
+.term-line--muted { fill: var(--muted); }
+.term-cursor { fill: var(--green); animation: blink 1.1s steps(1) infinite; }
+
+
+/* 6. LES ACTES ET LE CÂBLE QUI SUIT LE DÉFILEMENT ------------ */
+.act { position: relative; padding-block: clamp(80px, 12vw, 150px); }
+
+.act-head { max-width: 780px; margin-bottom: clamp(48px, 8vw, 96px); }
+.act-head h2 { margin: 18px 0 20px; font-size: clamp(34px, 5.4vw, 64px); }
+.act-head h2 em { color: var(--purple); }
+.act-intro { max-width: 40em; color: var(--muted); font-size: 1.125rem; }
+
+/* Le « câble » vertical. JavaScript lui donne --p (0 = vide, 1 = plein)
+   et --py (la position du paquet, en pixels). */
+.track {
+  --p: 0;
+  --py: 0px;
+  position: relative;
+  display: grid;
+  gap: clamp(72px, 10vw, 128px);
+  padding-left: var(--track-pad);
+}
+.track-line {
+  position: absolute; left: 10px; top: 0; bottom: 0;
+  width: 3px; border-radius: 3px;
+  background: var(--line);
+}
+.track-fill {
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  background: var(--purple);
+  box-shadow: 0 0 14px #a56cffaa;
+  clip-path: inset(0 0 calc((1 - var(--p)) * 100%) 0);
+}
+.track-packet {
+  position: absolute; left: 50%; top: 0;
+  width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 5px #a56cff55, 0 0 22px var(--purple);
+  transform: translateY(var(--py));
+  will-change: transform; /* prévient le navigateur : ce point bouge souvent */
+}
+/* Dans l’acte 2, le câble devient un flux de données en pointillés verts */
+.track--data .track-fill {
+  background: repeating-linear-gradient(var(--green) 0 12px, transparent 12px 20px);
+  box-shadow: none;
+  animation: flow .9s linear infinite;
+}
+.track--data .track-packet { box-shadow: 0 0 0 5px #b8ff5a44, 0 0 22px var(--green); }
+
+.step { position: relative; display: grid; gap: 32px; }
+
+/* La pastille sur le câble, qui s’allume quand on arrive à l’étape */
+.step-node {
+  position: absolute; top: 4px;
+  left: calc(-1 * var(--track-pad));
+  width: 23px; height: 23px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 3px solid var(--line);
+  transition: border-color .3s, background .3s, box-shadow .3s;
+}
+.step.is-lit .step-node { border-color: var(--purple); background: var(--purple); box-shadow: 0 0 0 6px #a56cff2e; }
+.act--term .step.is-lit .step-node { border-color: var(--green); background: var(--green); box-shadow: 0 0 0 6px #b8ff5a2e; }
+
+.step-meta { font: 500 14px var(--f-mono); color: var(--purple); letter-spacing: .04em; }
+.step-meta b { color: var(--paper); font-weight: 500; }
+.step h3 { margin: 10px 0 14px; font-size: clamp(23px, 3vw, 32px); }
+.step-text > p:not(.step-meta) { max-width: 36em; color: var(--muted); }
+.step-school {
+  margin-top: 18px; padding-left: 14px;
+  border-left: 2px solid var(--line);
+  font-size: .95rem; color: var(--quiet);
+}
+
+
+/* 7. ACTE 1 : LE CÂBLE -------------------------------------- */
+/* Baie de brassage */
+.panel {
+  padding: 18px 18px 40px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: linear-gradient(#1b1626, #141019);
+}
+.panel-head {
+  display: flex; justify-content: space-between;
+  margin-bottom: 16px;
+  font: 12px var(--f-mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--quiet);
+}
+.panel-ports { display: grid; grid-template-columns: repeat(6, 1fr); gap: 40px 8px; }
+.pp {
+  position: relative;
+  aspect-ratio: 1.15;
+  border-radius: 4px;
+  background: #0b0910;
+  border: 1px solid #4a405a;
+}
+/* Le voyant du port */
+.pp::before {
+  content: "";
+  position: absolute; top: -8px; right: 3px;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  transition: background .3s, box-shadow .3s;
+  transition-delay: calc(var(--i) * 90ms + 300ms);
+}
+/* Le câble branché : une prise dans le port (1er dégradé),
+   puis un câble fin qui pend dessous (2e dégradé). */
+.pp::after {
+  content: "";
+  position: absolute; left: 22%; right: 22%; top: 24%;
+  height: 165%;
+  border-radius: 2px;
+  background:
+    linear-gradient(var(--c, var(--purple)) 0 0) top / 100% 32% no-repeat,
+    linear-gradient(var(--c, var(--purple)) 0 0) top center / 26% 100% no-repeat;
+  transition: height .35s cubic-bezier(.3, 1.4, .6, 1);
+  transition-delay: calc(var(--i) * 90ms);
+}
+.pp--libre::before { background: #3b3448; box-shadow: none; }
+.pp--libre::after { display: none; }
+
+/* Plan électrique */
+.plan {
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background-color: #11131f;
+  background-image:
+    linear-gradient(#ffffff08 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+  background-size: 20px 20px;
+  padding: 10px;
+}
+.plan-svg .l {
+  fill: none; stroke: #c9c1d6; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.4s cubic-bezier(.6, 0, .2, 1) var(--d, 0s);
+}
+.plan-svg .a { stroke: var(--purple); }
+.plan-svg text { font: 12px var(--f-mono); fill: var(--quiet); letter-spacing: .1em; }
+
+
+/* 8. LE BRANCHEMENT ----------------------------------------- */
+/* JavaScript donne --k : 0 = prise loin, 1 = prise branchée. */
+.plug { --k: 1; position: relative; }
+.plug-sticky {
+  position: relative;
+  display: grid; place-content: center; gap: 36px;
+  padding: 96px var(--gutter);
+  overflow: hidden;
+  text-align: center;
+}
+/* Halo de fond : violet au départ, vert une fois branché */
+.plug-sticky::before, .plug-sticky::after {
+  content: "";
+  position: absolute; inset: 0; z-index: -1;
+  pointer-events: none;
+}
+.plug-sticky::before { background: radial-gradient(circle at 50% 42%, #7d44d930, transparent 55%); opacity: calc(1 - var(--k)); }
+.plug-sticky::after { background: radial-gradient(circle at 50% 42%, #b8ff5a22, transparent 55%); opacity: var(--k); }
+.plug-title { justify-content: center; }
+
+.plug-scene { display: flex; align-items: center; justify-content: center; }
+.plug-cable {
+  position: relative; z-index: 1;
+  flex: none; width: 220px; height: 80px;
+  margin-right: -70px;
+  transform: translateX(calc((1 - var(--k)) * -42vw));
+  will-change: transform;
+}
+/* Le reste du câble, qui part vers la gauche de l’écran */
+.plug-cable::before {
+  content: "";
+  position: absolute; right: 100%; top: 34px;
+  width: 100vw; height: 12px;
+  background: var(--purple);
+}
+.rj45 { overflow: visible; }
+.rj45-cable { fill: var(--purple); }
+.rj45-boot { fill: #7d44d9; }
+.rj45-body { fill: #e4ddf0; fill-opacity: .9; stroke: #ffffff; stroke-opacity: .5; }
+.rj45-latch { fill: #cfc6dd; }
+.rj45-pin { fill: #e6b450; }
+
+.plug-port {
+  position: relative; z-index: 2;
+  width: 150px; height: 110px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  border: 1px solid #4a405a;
+}
+/* L’ouverture du port, côté gauche */
+.plug-port::before {
+  content: "";
+  position: absolute; left: -1px; top: 50%;
+  width: 14px; height: 50px; margin-top: -25px;
+  background: #07060a;
+  border-radius: 0 4px 4px 0;
+}
+.plug-led {
+  position: absolute; top: 14px; right: 16px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--red);
+  transition: background .3s, box-shadow .3s;
+}
+.plug.is-plugged .plug-led { background: var(--green); box-shadow: 0 0 12px var(--green); }
+.plug-port-label {
+  position: absolute; bottom: 12px; left: 0; right: 0;
+  font: 12px var(--f-mono); letter-spacing: .1em; color: var(--quiet);
+}
+
+.boot {
+  width: min(100%, 560px);
+  margin-inline: auto;
+  padding: 18px 22px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: #0c0a12;
+  font: 14.5px/1.9 var(--f-mono);
+  text-align: left;
+}
+.boot-line { transition: opacity .35s, transform .35s; transition-delay: calc(var(--i) * 280ms + 150ms); }
+.boot .ok { color: var(--green); }
+.boot .wait { color: var(--amber); }
+.boot .prompt { color: var(--purple); }
+.boot .cursor { color: var(--green); }
+
+/* Avec JavaScript : la section devient longue et « collante » */
+.js .plug { height: 210vh; }
+.js .plug-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; padding-block: 0; }
+.js .plug:not(.is-plugged) .boot-line { opacity: 0; transform: translateY(6px); transition-delay: 0s; }
+.js .boot { transition: opacity .3s; }
+.js .plug:not(.is-plugged) .boot { opacity: 0; }
+
+
+/* 9. ACTE 2 : LE TERMINAL ------------------------------------ */
+.act--term::before {
+  /* Lignes très fines, comme sur un vieil écran */
+  content: "";
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(to bottom, #ffffff04 0 1px, transparent 1px 4px);
+  pointer-events: none;
+}
+.act--term .act-head h2 em { color: var(--green); }
+
+.window {
+  min-width: 0;
+  border: 1px solid #2c2538; border-radius: 12px;
+  background: #0c0a12;
+  box-shadow: 0 24px 60px -24px #000;
+  overflow: hidden;
+}
+.window-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;
+  padding: 10px 14px;
+  background: #16121f;
+  border-bottom: 1px solid #2c2538;
+  font: 13px var(--f-mono); color: var(--muted);
+}
+.dots { display: inline-flex; gap: 6px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: #3a3247; }
+.dots i:first-child { background: var(--green); }
+.window-date { margin-left: auto; color: var(--green); white-space: nowrap; }
+
+.window-body { padding: clamp(18px, 3vw, 28px); }
+.window-body > p:not(.cmd):not(.todo) { color: var(--muted); }
+.window-body strong { color: var(--paper); }
+
+.cmd { font: 15px var(--f-mono); color: var(--paper); }
+.cmd .prompt { color: var(--purple); margin-right: 1ch; }
+.cmd .cursor { color: var(--green); }
+.cmd--second { margin-top: 28px; }
+
+/* Effet « commande tapée » : on élargit le texte lettre par lettre.
+   JavaScript donne --n = nombre de lettres. */
+.type {
+  display: inline-block;
+  vertical-align: bottom;
+  white-space: nowrap;
+  overflow: hidden;
+  width: calc(var(--n, 30) * 1ch);
+  transition: width calc(var(--n, 30) * 45ms) steps(var(--n, 30), end) .2s;
+}
+
+.out { display: grid; gap: 10px; margin-top: 18px; font: 15px/1.55 var(--f-mono); }
+.out li { position: relative; padding-left: 22px; }
+.out li::before { content: "›"; position: absolute; left: 0; color: var(--green); }
+
+/* Démo WAF */
+.waf {
+  margin: 0;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--panel);
+}
+.waf-cap { margin-bottom: 14px; font-size: .95rem; color: var(--muted); }
+.waf-stage {
+  position: relative;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  height: 160px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: #0c0a12;
+  overflow: hidden;
+}
+.waf-zone {
+  align-self: end; padding-bottom: 10px;
+  font: 12px var(--f-mono); letter-spacing: .1em; text-transform: uppercase;
+  color: var(--quiet);
+}
+.waf-zone--app { text-align: right; }
+.waf-shield {
+  position: relative; z-index: 2;
+  display: grid; place-items: center;
+  width: 62px; height: 76px;
+  border: 2px solid var(--purple);
+  border-radius: 10px 10px 30px 30px;
+  background: #1c1529;
+  font: 500 13px var(--f-mono);
+  transition: box-shadow .2s, border-color .2s;
+}
+.waf-shield.hit { border-color: var(--red); box-shadow: 0 0 0 6px #ff6b7a33, 0 0 30px #ff6b7a66; }
+.waf-lane { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.pkt {
+  position: absolute; left: 0; top: 50%;
+  padding: 3px 9px;
+  border: 1px solid #b8ff5a55; border-radius: 999px;
+  background: #b8ff5a1f;
+  font: 11px var(--f-mono); color: var(--green);
+  white-space: nowrap;
+  transform: translate(0, -50%);
+}
+.pkt.bad { border-color: #ff6b7a66; background: #ff6b7a1a; color: var(--red); }
+.waf-log { min-height: 6.6em; margin-top: 12px; font: 12.5px/1.65 var(--f-mono); }
+.waf-log li { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--green); }
+.waf-log li.bad { color: var(--red); }
+.waf-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.waf-score { font: 13px var(--f-mono); color: var(--quiet); }
+.waf-score b { color: var(--red); font-weight: 500; }
+
+/* ALP : les « services » */
+.services { display: grid; margin-top: 18px; }
+.services li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "nom etat" "desc desc";
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-bottom: 1px dashed #ffffff14;
+}
+.svc-name { grid-area: nom; font: 500 15px var(--f-mono); color: var(--green); }
+.svc-name::before { content: "● "; }
+.svc-state { grid-area: etat; font: 12px var(--f-mono); color: var(--green); opacity: .8; }
+.svc-desc { grid-area: desc; color: var(--muted); }
+
+/* SJT : le tableau des compétences */
+.skills-table { width: 100%; margin-top: 18px; border-collapse: collapse; font: 14.5px var(--f-mono); }
+.skills-table th {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px; font-weight: 500; letter-spacing: .08em; text-align: left;
+  color: var(--quiet);
+}
+.skills-table td { padding: 10px 0; border-bottom: 1px dashed #ffffff12; color: var(--muted); }
+.skills-table td:first-child { color: var(--paper); }
+.spin {
+  display: inline-block;
+  width: 10px; height: 10px; margin-right: 10px;
+  border: 2px solid #ffcf6655; border-top-color: var(--amber); border-radius: 50%;
+  vertical-align: -1px;
+  animation: spin 1s linear infinite;
+}
+.next { margin-top: 22px; font-family: var(--f-mono); font-size: 15px; }
+.next a { color: var(--green); }
+
+
+/* 10. CE QUE J’AIME ------------------------------------------ */
+.love-grid { display: grid; gap: 24px; align-items: start; }
+
+.projects { display: grid; gap: 12px; margin-top: 16px; }
+.project {
+  padding: 18px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel);
+  transition: border-color .2s, transform .2s;
+}
+.project:hover { border-color: #b8ff5a66; transform: translateY(-3px); }
+.project-path { font: 13px var(--f-mono); color: var(--purple); }
+.project h3 { margin: 8px 0; font-size: 21px; }
+.project p:not(.project-path) { color: var(--muted); font-size: .98rem; }
+
+.side-list { display: grid; gap: 14px; margin-top: 18px; }
+.side-item {
+  display: grid; grid-template-columns: 46px 1fr; gap: 16px; align-items: start;
+  padding: 16px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel);
+}
+.side-item h3 { margin-bottom: 6px; font-size: 20px; }
+.side-item p { color: var(--muted); font-size: .98rem; }
+.side-icon {
+  display: grid; place-items: center;
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  background: #a56cff22; color: var(--purple);
+  font-size: 16px;
+}
+/* Petit égaliseur animé (pour la musique) */
+.side-icon--wave { display: flex; align-items: center; justify-content: center; gap: 3px; background: #b8ff5a1a; }
+.side-icon--wave i {
+  width: 4px; height: 22px; border-radius: 2px;
+  background: var(--green);
+  transform-origin: bottom;
+  animation: eq 1s ease-in-out infinite;
+}
+.side-icon--wave i:nth-child(2) { animation-delay: -.6s; }
+.side-icon--wave i:nth-child(3) { animation-delay: -.3s; }
+.side-icon--wave i:nth-child(4) { animation-delay: -.8s; }
+.side-icon--wave i:nth-child(5) { animation-delay: -.45s; }
+
+.curious { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.curious li {
+  padding: 8px 14px;
+  border: 1px solid var(--line); border-radius: 999px;
+  font: 14px var(--f-mono); color: var(--paper);
+  transition: border-color .2s, color .2s, box-shadow .2s;
+}
+.curious li:hover { border-color: var(--green); color: var(--green); box-shadow: 0 0 18px -4px #b8ff5a66; }
+
+
+/* 11. BOÎTE À OUTILS ----------------------------------------- */
+/* Le modèle OSI. Chaque couche reçoit --n (1 à 8) dans le HTML.
+   --c = sa couleur : violet pour la couche 1, vert pour la 7,
+   et un mélange des deux entre les deux (color-mix). */
+.osi { display: grid; gap: 8px; max-width: 920px; margin-bottom: clamp(56px, 8vw, 96px); }
+
+.osi-layer {
+  --c: var(--purple);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--c);
+  border-radius: 10px;
+  background: var(--panel);
+  transition: background .2s;
+}
+@supports (color: color-mix(in oklab, red, blue)) {
+  .osi-layer { --c: color-mix(in oklab, var(--green) calc((var(--n) - 1) * 100% / 6), var(--purple)); }
+}
+.osi-layer.osi-layer--bonus { --c: var(--amber); border-style: dashed; background: transparent; }
+.osi-layer:hover, .osi-layer[open] { background: var(--panel-2); }
+
+.osi-layer summary {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-areas: "n nom plus" "n role plus";
+  align-items: center;
+  column-gap: 14px;
+  padding: 12px 16px 12px 12px;
+  list-style: none;
+  cursor: pointer;
+}
+.osi-layer summary::-webkit-details-marker { display: none; }
+
+.osi-n {
+  grid-area: n;
+  position: relative;
+  display: grid; place-items: center;
+  width: 40px; height: 40px;
+  border: 1px solid var(--c); border-radius: 9px;
+  color: var(--c);
+  font: 500 17px var(--f-mono);
+}
+/* Le « signal » qui grimpe : chaque numéro s’allume à tour de rôle, de 1 à 7 */
+.osi-n::after {
+  content: "";
+  position: absolute; inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px var(--c), 0 0 22px var(--c);
+  opacity: 0;
+}
+.osi.is-visible .osi-layer:not(.osi-layer--bonus) .osi-n::after {
+  animation: climb 4s infinite;
+  animation-delay: calc((var(--n) - 1) * .4s);
+}
+.osi-name { grid-area: nom; font: 600 19px/1.2 var(--f-display); letter-spacing: -.02em; }
+.osi-role { grid-area: role; font: 13px var(--f-mono); color: var(--muted); }
+.osi-toggle { grid-area: plus; font: 22px var(--f-mono); color: var(--c); transition: transform .25s; }
+.osi-layer[open] .osi-toggle { transform: rotate(45deg); }
+
+.osi-detail { display: grid; gap: 10px; padding: 0 16px 18px 66px; color: var(--muted); }
+.osi-layer[open] .osi-detail { animation: osi-open .35s ease; }
+.osi-detail strong { color: var(--paper); }
+.osi-ex { font: 14px var(--f-mono); color: var(--paper); }
+.osi-me b {
+  display: block; margin-bottom: 2px;
+  font: 500 12px var(--f-mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--c);
+}
+.osi-note { font-size: .95rem; color: var(--quiet); }
+
+/* Les couches s’empilent du bas (1) vers le haut quand le bloc apparaît */
+.js .osi.is-visible .osi-layer { animation: osi-stack .5s both; animation-delay: calc((var(--n) - 1) * 80ms); }
+
+.tools-intro { max-width: 40em; margin-bottom: 24px; color: var(--muted); font-size: 1.125rem; }
+.stack { display: grid; gap: 14px; }
+.stack-group {
+  padding: 22px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel);
+}
+.stack-group h3 {
+  margin-bottom: 16px;
+  font: 500 13px var(--f-mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--purple);
+}
+.stack-group ul { display: flex; flex-wrap: wrap; gap: 8px; }
+.stack-group li {
+  padding: 6px 12px;
+  border: 1px solid #ffffff12; border-radius: 8px;
+  background: #ffffff08;
+  font-size: .95rem;
+}
+.stack-link { margin-top: 16px; font: 14px var(--f-mono); }
+.stack-link a { display: inline-block; padding-block: 12px; margin-block: -12px; color: var(--green); }
+.stack-group--learning h3 { color: var(--amber); }
+.stack-group--learning li { border-style: dashed; border-color: #ffcf6655; }
+
+.extras { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 28px; color: var(--muted); }
+.extras span {
+  margin-right: 10px;
+  font: 12px var(--f-mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--purple);
+}
+
+
+/* 12. LA SUITE (STAGE) --------------------------------------- */
+.act--suite .act-head h2 em { color: var(--green); }
+.suite-grid { display: grid; gap: 24px; align-items: start; }
+
+.stage-card {
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid #b8ff5a40; border-radius: var(--radius);
+  background: linear-gradient(160deg, #1a2410 0%, var(--panel) 50%);
+}
+.stage-hours { font: 600 clamp(56px, 9vw, 96px)/1 var(--f-display); letter-spacing: -.04em; color: var(--green); }
+.stage-hours span { font-size: .4em; letter-spacing: 0; }
+.stage-sub { margin-top: 10px; max-width: 34em; color: var(--muted); }
+
+.calendar { margin-top: 30px; }
+.cal-months {
+  display: grid;
+  grid-template-columns: 31fr 28fr 31fr 30fr 31fr 30fr 31fr; /* nombre de jours par mois */
+  font: 12px var(--f-mono); color: var(--quiet);
+}
+.cal-months span { padding-left: 6px; border-left: 1px solid var(--line); }
+.cal-bar { position: relative; height: 14px; margin-top: 8px; border-radius: 999px; background: #ffffff0d; }
+.cal-seg {
+  position: absolute; top: 0; bottom: 0;
+  left: var(--a); width: var(--w);
+  border-radius: 999px;
+  background: var(--green);
+  box-shadow: 0 0 14px #b8ff5a66;
+  transform-origin: left;
+  transition: transform .8s cubic-bezier(.2, .8, .2, 1) var(--d, 0s);
+}
+.periods { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; font: 13.5px var(--f-mono); color: var(--paper); }
+
+.facts { display: grid; gap: 0; margin: 0; }
+.facts div { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.facts div:first-child { padding-top: 0; }
+.facts dt {
+  margin-bottom: 6px;
+  font: 12px var(--f-mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--purple);
+}
+.facts dd { margin: 0; color: var(--muted); }
+
+
+/* 13. CONTACT ET MINI-TERMINAL -------------------------------- */
+.contact {
+  position: relative;
+  padding-block: clamp(80px, 12vw, 150px);
+  border-top: 1px solid #ffffff10;
+  background: radial-gradient(ellipse at 20% 0%, #b8ff5a10, transparent 50%);
+}
+.contact-grid { display: grid; gap: 48px; align-items: center; }
+.contact h2 { margin: 18px 0 20px; font-size: clamp(40px, 7vw, 84px); }
+.contact h2 em { color: var(--green); }
+.contact-intro { max-width: 30em; color: var(--muted); font-size: 1.125rem; }
+.mail {
+  display: inline-block;
+  margin-top: 28px;
+  font: 500 clamp(19px, 3vw, 30px) var(--f-mono);
+  color: var(--paper);
+  text-decoration: underline;
+  text-decoration-color: var(--purple);
+  text-underline-offset: 8px;
+  overflow-wrap: anywhere;
+  padding-block: 8px;
+  transition: color .2s;
+}
+.mail:hover { color: var(--green); }
+.contact-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.contact-links a {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 8px 16px;
+  border: 1px solid #ffffff2e; border-radius: 10px;
+  font: 500 15px var(--f-mono); text-decoration: none;
+  transition: border-color .2s, color .2s;
+}
+.contact-links a:hover { border-color: var(--green); color: var(--green); }
+
+.console {
+  min-width: 0;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: #0a0810;
+  overflow: hidden;
+  box-shadow: 0 30px 80px -30px #000, 0 0 0 1px #b8ff5a10;
+}
+.console-out {
+  height: 270px;
+  overflow-y: auto;
+  padding: 18px 20px 6px;
+  font: 14.5px/1.65 var(--f-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.console-out p { margin: 0; }
+.console-out .echo { margin-top: 10px; color: var(--green); }
+.console-out .err { color: var(--red); }
+.console-out a { color: var(--purple); }
+.kbd { padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; color: var(--green); }
+
+.console-form {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 20px 14px;
+  border-top: 1px solid #ffffff0d;
+}
+.console-form:focus-within { box-shadow: inset 0 0 0 2px var(--green); }
+.console-form label { flex: none; font: 14.5px var(--f-mono); color: var(--purple); }
+.console-form input {
+  flex: 1; min-width: 0;
+  padding: 6px 0;
+  border: 0; background: transparent;
+  color: var(--paper);
+  font: 16px var(--f-mono); /* 16 px : évite le zoom automatique sur iPhone */
+  caret-color: var(--green);
+}
+.console-form input:focus-visible { outline: none; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 20px 18px; }
+.chip {
+  min-height: 36px; padding: 6px 12px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: transparent; color: var(--muted);
+  font: 13px var(--f-mono);
+  cursor: pointer;
+  transition: border-color .2s, color .2s;
+}
+.chip:hover { border-color: var(--green); color: var(--green); }
+
+
+/* 14. PIED DE PAGE, BOUTON FLOTTANT --------------------------- */
+.footer {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+  padding: 28px var(--gutter) 96px;
+  border-top: 1px solid #ffffff12;
+  font: 13px var(--f-mono); color: var(--quiet);
+}
+.footer a { display: inline-block; padding-block: 10px; margin-block: -10px; color: var(--muted); }
+
+.fab {
+  position: fixed; right: 18px; bottom: 18px; z-index: 40;
+  display: grid; place-items: center;
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  background: var(--green); color: var(--green-ink);
+  font: 600 17px var(--f-mono); text-decoration: none;
+  box-shadow: 0 10px 30px -10px #b8ff5a99;
+  transition: transform .25s, opacity .25s, visibility 0s;
+}
+.fab:hover { transform: translateY(-3px); }
+/* Caché tant qu’on est sur l’accueil (visibility : on ne peut pas non plus l’atteindre au clavier) */
+.js .fab:not(.is-shown) {
+  opacity: 0; visibility: hidden; transform: translateY(12px);
+  transition: transform .25s, opacity .25s, visibility 0s .25s;
+}
+
+
+/* 15. APPARITIONS AU DÉFILEMENT --------------------------------
+   Principe : par défaut, tout est visible (si JavaScript ne marche pas,
+   rien n’est perdu). Quand JavaScript est actif (.js), les blocs
+   [data-reveal] restent cachés jusqu’à recevoir .is-visible. */
+.js [data-reveal] { transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+.js [data-reveal]:not(.is-visible) { opacity: 0; transform: translateY(28px); }
+
+/* Ce qui s’anime à l’intérieur d’un bloc qui apparaît */
+.js [data-reveal]:not(.is-visible) .type { width: 0; }
+.js [data-reveal] .window-body > :not(.cmd) { transition: opacity .6s .6s, transform .6s .6s; }
+.js [data-reveal]:not(.is-visible) .window-body > :not(.cmd) { opacity: 0; transform: translateY(10px); }
+.js [data-reveal]:not(.is-visible) .pp::after { height: 0; }
+.js [data-reveal]:not(.is-visible) .pp::before { background: #3b3448; box-shadow: none; }
+.js [data-reveal]:not(.is-visible) .plan-svg .l { stroke-dashoffset: 1; }
+.js [data-reveal]:not(.is-visible) .cal-seg { transform: scaleX(0); }
+.js .services li { transition: opacity .4s, transform .4s; transition-delay: calc(var(--i) * 120ms + 900ms); }
+.js [data-reveal]:not(.is-visible) .services li { opacity: 0; transform: translateX(-10px); }
+
+
+/* Animations (« keyframes ») */
+@keyframes pulse { 50% { box-shadow: 0 0 0 8px #b8ff5a00; } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fade { to { opacity: 1; } }
+@keyframes led { 50% { fill: #3b3448; } }
+@keyframes flow { to { background-position: 0 20px; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes climb { 0%, 14%, 100% { opacity: 0; } 5% { opacity: .9; } }
+@keyframes osi-open { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes osi-stack { from { opacity: 0; transform: translateY(14px); } }
+@keyframes eq { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+
+
+/* 16. ÉCRANS MOYENS ET GRANDS ---------------------------------- */
+@media (min-width: 760px) {
+  :root { --track-pad: 72px; }
+  .projects { grid-template-columns: repeat(2, 1fr); }
+  .stack { grid-template-columns: repeat(2, 1fr); }
+  .stack-group--learning { grid-column: 1 / -1; }
+  /* OSI : numéro, nom et rôle sur une seule ligne */
+  .osi-layer summary { grid-template-columns: 40px 11rem minmax(0, 1fr) auto; grid-template-areas: "n nom role plus"; }
+  .services li {
+    grid-template-columns: 8.5rem 1fr auto;
+    grid-template-areas: "nom desc etat";
+    align-items: baseline;
+  }
+}
+
+@media (min-width: 900px) {
+  .menu-btn { display: none; }
+  .nav {
+    position: static;
+    display: flex; flex-direction: row; gap: 2px;
+    margin-inline: auto;
+    padding: 0;
+    background: none; border: 0;
+  }
+  .nav a { padding: 8px 10px; font-size: 14px; }
+  .nav a span { margin-right: 5px; }
+}
+
+@media (min-width: 1024px) {
+  .hero { padding-block: 64px 96px; min-height: calc(100vh - var(--header)); display: grid; align-items: center; }
+  .hero-inner { grid-template-columns: 1.1fr .9fr; }
+  .step { grid-template-columns: 1.05fr .95fr; align-items: center; gap: 56px; }
+  .step--solo { grid-template-columns: minmax(0, 900px); }
+  .love-grid { grid-template-columns: 1.25fr .75fr; }
+  .suite-grid { grid-template-columns: 1.2fr .8fr; gap: 48px; }
+  .contact-grid { grid-template-columns: 1fr 1fr; gap: 64px; }
+}
+
+
+/* 17. MOUVEMENT RÉDUIT ----------------------------------------
+   Pour les personnes qui ont coupé les animations dans leur système
+   (ou si on ajoute ?calme à l’adresse) : JavaScript ajoute .calme
+   sur la page. Tout est affiché d’emblée, rien ne bouge. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+.calme { scroll-behavior: auto; }
+.calme *, .calme *::before, .calme *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  transition-delay: 0s !important;
+}
+.calme .packet, .calme .track-packet { display: none; }
+.calme .hero-cable { stroke-dashoffset: 0; }
+.calme .term-line, .calme .cable-end { opacity: 1; }
+.calme .plug { height: auto; }
+.calme .plug-sticky { position: relative; height: auto; padding-block: 96px; }
