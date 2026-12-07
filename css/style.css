@@ -695,6 +695,8 @@ html:not(.js) .menu-btn { display: none; }
 
 /* 10. CE QUE J’AIME ------------------------------------------ */
 .love-grid { display: grid; gap: 24px; align-items: start; }
+/* Une seule fenêtre (projets en brouillon) : largeur de lecture confortable */
+.love-grid > :only-child { max-width: 760px; }
 
 .projects { display: grid; gap: 12px; margin-top: 16px; }
 .project {
@@ -1071,7 +1073,7 @@ html:not(.js) .menu-btn { display: none; }
   .hero-inner { grid-template-columns: 1.1fr .9fr; }
   .step { grid-template-columns: 1.05fr .95fr; align-items: center; gap: 56px; }
   .step--solo { grid-template-columns: minmax(0, 900px); }
-  .love-grid { grid-template-columns: 1.25fr .75fr; }
+  .love-grid:has(> :nth-child(2)) { grid-template-columns: 1.25fr .75fr; }
   .suite-grid { grid-template-columns: 1.2fr .8fr; gap: 48px; }
   .contact-grid { grid-template-columns: 1fr 1fr; gap: 64px; }
 }

@@ -18,7 +18,7 @@ La page raconte le parcours comme un signal qui voyage :
 | Le branchement | Le tournant de 2022 | La prise avance avec le défilement, se branche, le terminal démarre |
 | Acte 2 · Le terminal | UBIKA, ALP, SJT Formation (couches OSI 3 → 7) | Chaque étape est une fenêtre de terminal ; démo WAF interactive |
 | 03 Outils | Le modèle OSI couche par couche, puis les compétences du CV | Les couches s’empilent, un signal remonte de la couche 1 à la 7 |
-| 04 Ce que j’aime | Projets perso, contenu, HOH, curiosités | Égaliseur, cartes au survol |
+| 04 Ce que j’aime | Contenu, HOH, curiosités (projets perso en brouillon) | Égaliseur |
 | 05 La suite | Le stage de 490 h | Frise des 3 périodes |
 | Contact | E-mail, LinkedIn, TryHackMe + mini-terminal | Le visiteur tape des commandes |
 
@@ -90,15 +90,15 @@ Aucune bibliothèque externe : le site pèse environ 100 Ko, plus les polices.
 - **`.gitignore`** : la liste des fichiers que Git n’envoie jamais en ligne (fichiers Windows, PDF, documents Word).
 - **Pas de serveur, pas de base de données, pas de mot de passe** : il n’y a rien à pirater côté site. Ce qu’il faut protéger, c’est ton **compte GitHub** (mot de passe unique + double authentification).
 
-## À compléter avant publication
+## À compléter
 
-Les emplacements sont encadrés en jaune pointillé sur la page.
+La fenêtre « Projets perso » est **retirée du site** en attendant tes infos. Elle est rangée dans `brouillons/projets.html` : ce dossier reste sur ton PC et ne part jamais en ligne (voir `.gitignore`).
 
 - [ ] **Projets perso** : choisir lesquels montrer, et pour chacun : ton rôle, un lien, une image.
   Candidats : Lab IA, Atelier Docs, Lab Kubernetes, Agent IA (Hermes / Open Claw), E-commerce.
 - [ ] **E-commerce** : nom, lien, ce que tu as fait.
 - [ ] **Agent IA (Hermes / Open Claw)** : une phrase de description.
-- [ ] Retirer les mentions « à valider » / « à compléter ».
+- [ ] Recoller la fenêtre dans `index.html` (mode d’emploi en haut du brouillon), sans les mentions « à valider ».
 - [ ] Cliquer une fois sur les liens LinkedIn et TryHackMe pour vérifier qu’ils mènent bien à tes profils.
 - [ ] Vérifier la fluidité des animations dans ton propre Chrome (l’aperçu de Claude est trop lent pour en juger).
 

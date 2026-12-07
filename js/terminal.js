@@ -71,7 +71,7 @@
       'DevOps     Docker · Kubernetes · Ansible · CI/CD · cloud (en formation)',
     ],
     projets: () => [
-      'Projets perso, création de contenu (informatique & IA), ambassadeur de HOH.',
+      'Création de contenu (informatique & IA), ambassadeur de HOH.',
       { texte: '→ voir « Ce que j’aime »', lien: '#projets' },
     ],
     stage: () => [

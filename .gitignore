@@ -12,3 +12,6 @@ desktop.ini
 # Documents personnels : ils n'ont rien à faire sur le site
 *.pdf
 *.docx
+
+# Brouillons : gardés sur ton PC, jamais publiés
+brouillons/
