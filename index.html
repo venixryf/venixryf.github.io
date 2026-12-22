@@ -12,6 +12,10 @@
   <title>Lucas R. · Du câble au terminal</title>
   <meta name="description" content="Lucas R., technicien systèmes et réseaux en formation Administrateur Système DevOps. Du câblage des baies à la cybersécurité, puis à l’automatisation.">
   <meta name="theme-color" content="#100d18">
+  <!-- Les deux langues du site : Google relie cette page à sa version anglaise (en/). -->
+  <link rel="alternate" hreflang="fr" href="https://venixryf.github.io/">
+  <link rel="alternate" hreflang="en" href="https://venixryf.github.io/en/">
+  <link rel="alternate" hreflang="x-default" href="https://venixryf.github.io/">
 
   <!-- Polices : Space Grotesk (titres), DM Sans (texte), DM Mono (terminal).
        Pour l’instant chargées depuis Google Fonts ; plus tard, on les rangera dans assets/fonts. -->
@@ -23,14 +27,14 @@
        et le JavaScript en mémoire (le cache) : quand tu modifies l’un de ces fichiers,
        change ce numéro partout (par exemple la date du jour), sinon les visiteurs
        récents garderaient l’ancienne version. -->
-  <link rel="stylesheet" href="css/style.css?v=2026-12-22">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-22b">
 
   <!-- Lu avant l’affichage : prévient le CSS que JavaScript fonctionne,
        et décide s’il faut jouer l’écran d’arrivée. -->
-  <script src="js/arrivee.js?v=2026-12-22"></script>
-  <script src="js/main.js?v=2026-12-22" defer></script>
-  <script src="js/terminal.js?v=2026-12-22" defer></script>
-  <script src="js/formulaire.js?v=2026-12-22" defer></script>
+  <script src="js/arrivee.js?v=2026-12-22b"></script>
+  <script src="js/main.js?v=2026-12-22b" defer></script>
+  <script src="js/terminal.js?v=2026-12-22b" defer></script>
+  <script src="js/formulaire.js?v=2026-12-22b" defer></script>
 </head>
 <body>
   <!-- ============================================================
@@ -59,7 +63,7 @@
   <a class="skip-link" href="#contenu">Aller au contenu</a>
 
   <!-- ============================================================
-       EN-TÊTE : logo, menu, bouton contact
+       EN-TÊTE : logo, menu, bouton de langue, bouton contact
        ============================================================ -->
   <header class="topbar">
     <a class="brand" href="#accueil" aria-label="Lucas R., retour en haut de page">
@@ -74,6 +78,9 @@
       <a href="#projets"><span>04</span>Ce que j’aime</a>
       <a href="#suite"><span>05</span>La suite</a>
     </nav>
+    <!-- Bouton de langue : mène à la version anglaise (en/index.html).
+         js/main.js y ajoute la section affichée, pour arriver au même endroit. -->
+    <a class="lang-switch" href="en/" hreflang="en" lang="en" data-langue>EN<span class="sr-only"> – English version</span></a>
     <a class="nav-contact" href="#contact">Contact</a>
   </header>
 

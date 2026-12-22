@@ -2,6 +2,7 @@
 
 Site statique : du HTML, du CSS et du JavaScript, sans rien à installer.
 Pour le voir : **double-clique sur `index.html`**.
+Le site existe en **deux langues** : français (`index.html`) et anglais (`en/index.html`). Le bouton **EN** / **FR** de l’en-tête passe de l’une à l’autre.
 
 L’ancienne version (faite avec ChatGPT) est conservée dans `vieux SITE LR\`, sur ton PC seulement (elle ne part pas en ligne).
 
@@ -30,7 +31,8 @@ Sur le site, le nom affiché est toujours « Lucas R. ».
 
 ```
 Portfolio/
-├── index.html       le CONTENU : tous les textes, dans l’ordre de la page
+├── index.html       le CONTENU en français : tous les textes, dans l’ordre de la page
+├── en/index.html    le même contenu EN ANGLAIS (adresse : venixryf.github.io/en/)
 ├── css/style.css    l’APPARENCE : couleurs, polices, mise en page, animations
 ├── js/arrivee.js    décide s’il faut jouer l’ÉCRAN D’ARRIVÉE (lu avant l’affichage)
 ├── js/main.js       les animations liées au DÉFILEMENT + la démo WAF
@@ -44,12 +46,15 @@ Chaque fichier commence par un sommaire, et chaque partie est commentée.
 ## Modifier le site
 
 - **Changer un texte** : ouvre `index.html`, cherche la phrase (Ctrl+F), remplace-la. Les grandes parties sont signalées par des commentaires `<!-- ACTE 1 : LE CÂBLE -->`, etc.
+- **Les deux langues** : quand tu changes un texte dans `index.html`, change aussi sa traduction dans `en/index.html`. Les deux pages ont exactement la même structure : mêmes sections, dans le même ordre, avec les mêmes noms (`id="outils"`, `id="contact"`…). C’est ce qui permet au bouton de langue d’arriver sur la même section.
+  - Les textes écrits par les scripts (réponses du terminal, journal de la démo WAF, messages du formulaire) sont dans les fichiers `js/`, avec une version `fr` et une version `en` côte à côte. Chaque script lit la langue de la page (`<html lang="fr">` ou `<html lang="en">`).
+  - Les messages envoyés depuis la page anglaise t’arrivent avec l’objet « Portfolio (EN) : … » : tu sais qu’il faut répondre en anglais.
 - **Changer une couleur** : `css/style.css`, partie 1 « Réglages ». Par exemple `--green: #b8ff5a;` change le vert partout.
-- **Ajouter une commande au terminal** : `js/terminal.js`, dans `commandes`, copie une ligne existante :
+- **Ajouter une commande au terminal** : `js/terminal.js`, dans `toutesLesCommandes`, copie une ligne existante dans la liste `fr`, puis sa traduction dans la liste `en` :
   ```js
   hoh: () => ['Ambassadeur de HOH, un festival de hard techno.'],
   ```
-  Commandes actuelles : `aide`, `whoami`, `parcours`, `osi`, `outils`, `projets`, `stage`, `contact`, `clear`, et quelques surprises (`ping`, `sudo`, `ls`, `exit`).
+  Commandes actuelles : `aide`, `whoami`, `parcours`, `osi`, `outils`, `projets`, `stage`, `contact`, `clear`, et quelques surprises (`ping`, `sudo`, `ls`, `exit`). En anglais : `help`, `career`, `tools`, `interests`, `internship`… Chaque page comprend aussi les commandes de l’autre langue.
 - **Modifier une couche OSI** : dans `index.html`, cherche `name="osi"`. Chaque couche est un bloc `<details>` :
   ```html
   <details class="osi-layer" name="osi" style="--n:3">
@@ -128,7 +133,7 @@ Le dossier est suivi par **Git** : chaque version enregistrée (un « commit »)
 5. Le site est en ligne à `https://ton-pseudo.github.io` en une à deux minutes.
 
 **À chaque modification**, dans ce dossier :
-- si tu as touché au CSS ou à un JavaScript : dans `index.html`, change le numéro `?v=…` des fichiers (par exemple la date du jour). Sinon, les navigateurs qui ont déjà vu ton site gardent l’ancienne version en mémoire (le cache) pendant un moment ;
+- si tu as touché au CSS ou à un JavaScript : dans `index.html` **et** `en/index.html`, change le numéro `?v=…` des fichiers (par exemple la date du jour). Sinon, les navigateurs qui ont déjà vu ton site gardent l’ancienne version en mémoire (le cache) pendant un moment ;
 - `git add .` : prépare les fichiers modifiés ;
 - `git commit -m "Ce que j’ai changé"` : enregistre une version ;
 - `git push` : envoie sur GitHub, qui remet le site à jour tout seul.

@@ -168,6 +168,27 @@ html:not(.js) .menu-btn { display: none; }
 }
 .nav-contact:hover { background: var(--green); color: var(--green-ink); }
 
+/* Bouton de langue (EN sur la page française, FR sur la page anglaise) */
+.lang-switch {
+  flex: none;
+  display: inline-grid; place-items: center;
+  min-width: 44px; min-height: 40px; padding: 8px 10px;
+  border: 1px solid #ffffff2e; border-radius: 8px;
+  font: 500 14px var(--f-mono); color: var(--paper); text-decoration: none;
+  transition: border-color .2s, color .2s;
+}
+.lang-switch:hover { border-color: var(--green); color: var(--green); }
+
+/* Petits téléphones : on resserre l’en-tête pour que tout tienne sur une ligne */
+@media (max-width: 389px) {
+  .topbar { gap: 8px; }
+  .menu-btn, .nav-contact { padding-inline: 10px; }
+}
+/* Très petits écrans (320 px) : le logo seul, sans le nom (le nom est juste en dessous) */
+@media (max-width: 349px) {
+  .brand-name { display: none; }
+}
+
 
 /* 4. PETITS ÉLÉMENTS RÉUTILISÉS ------------------------------ */
 .kicker {

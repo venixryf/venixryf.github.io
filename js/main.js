@@ -9,11 +9,17 @@
    6. La démo WAF
    7. Le menu qui suit la section affichée, le bouton flottant
    8. L’écran d’arrivée (passer au clic, puis le retirer)
+   9. Le bouton de langue (arriver sur la même section)
+
+   Le même fichier sert aux deux pages : index.html (français)
+   et en/index.html (anglais). Il lit la langue de la page
+   (<html lang="…">) pour choisir ses textes.
    ========================================================== */
 (() => {
   'use strict';
 
   const racine = document.documentElement;
+  const anglais = racine.lang === 'en';
   const borner = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 
   // 1. MOUVEMENT RÉDUIT ---------------------------------------
@@ -137,14 +143,18 @@
     const normales = [
       { texte: 'GET /', ok: true },
       { texte: 'GET /contact', ok: true },
-      { texte: 'POST /devis', ok: true },
+      { texte: anglais ? 'POST /quote' : 'POST /devis', ok: true },
       { texte: 'GET /images/logo.png', ok: true },
     ];
     const attaques = [
-      { texte: "' OR 1=1 --", ok: false, type: 'injection SQL' },
+      { texte: "' OR 1=1 --", ok: false, type: anglais ? 'SQL injection' : 'injection SQL' },
       { texte: '<script>alert(1)</script>', ok: false, type: 'XSS' },
-      { texte: '../../etc/passwd', ok: false, type: 'traversée de répertoire' },
+      { texte: '../../etc/passwd', ok: false, type: anglais ? 'directory traversal' : 'traversée de répertoire' },
     ];
+    // Les textes du journal, dans la langue de la page.
+    const mots = anglais
+      ? { passe: 'forwarded', bloque: 'blocked', annonce: (r) => `Request “${r.texte}” blocked by the WAF: ${r.type}.` }
+      : { passe: 'transmise', bloque: 'bloquée', annonce: (r) => `Requête « ${r.texte} » bloquée par le WAF : ${r.type}.` };
     const cycle = [normales[0], attaques[0], normales[1], normales[2], attaques[1], normales[3], attaques[2]];
 
     let rang = 0;
@@ -156,8 +166,8 @@
       const li = document.createElement('li');
       li.className = req.ok ? 'ok' : 'bad';
       li.textContent = req.ok
-        ? `200  ${req.texte}  → transmise`
-        : `403  ${req.texte}  → bloquée (${req.type})`;
+        ? `200  ${req.texte}  → ${mots.passe}`
+        : `403  ${req.texte}  → ${mots.bloque} (${req.type})`;
       journal.prepend(li);
       while (journal.children.length > 4) journal.lastElementChild.remove();
       if (!req.ok) compteur.textContent = String(++bloquees);
@@ -207,7 +217,7 @@
     bouton.addEventListener('click', () => {
       const req = attaques[Math.floor(Math.random() * attaques.length)];
       envoyer(req);
-      annonce.textContent = `Requête « ${req.texte} » bloquée par le WAF : ${req.type}.`;
+      annonce.textContent = mots.annonce(req);
     });
 
     if (calme || !observateurOk) {
@@ -287,5 +297,25 @@
     ecran.addEventListener('animationend', (e) => { if (e.target === ecran) ecran.remove(); });
     // Filet de sécurité, au cas où le navigateur n’enverrait pas ces signaux.
     setTimeout(() => { arreterDePasser(); ecran.remove(); }, 3000);
+  }
+
+  // 9. LE BOUTON DE LANGUE ------------------------------------------
+  // Au clic, on ajoute à l’adresse la section affichée (#outils, #contact…) :
+  // le visiteur arrive au même endroit dans l’autre langue. Les deux pages
+  // ont les mêmes noms de sections, c’est ce qui rend ça possible.
+  const boutonLangue = document.querySelector('[data-langue]');
+  if (boutonLangue) {
+    boutonLangue.addEventListener('click', () => {
+      let section = '';
+      document.querySelectorAll('main section[id]').forEach((s) => {
+        if (s.getBoundingClientRect().top <= innerHeight * 0.35) section = s.id;
+      });
+      const adresse = new URL(boutonLangue.getAttribute('href'), location.href);
+      adresse.search = location.search; // garde ?calme s’il y est
+      adresse.hash = section && section !== 'accueil' ? section : '';
+      // Site ouvert en double-cliquant sur le fichier : il faut viser index.html.
+      if (location.protocol === 'file:' && adresse.pathname.endsWith('/')) adresse.pathname += 'index.html';
+      boutonLangue.href = adresse.href;
+    });
   }
 })();
