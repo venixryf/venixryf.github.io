@@ -19,14 +19,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 
-  <link rel="stylesheet" href="css/style.css">
+  <!-- « ?v=… » : le numéro de version des fichiers. Les navigateurs gardent le CSS
+       et le JavaScript en mémoire (le cache) : quand tu modifies l’un de ces fichiers,
+       change ce numéro partout (par exemple la date du jour), sinon les visiteurs
+       récents garderaient l’ancienne version. -->
+  <link rel="stylesheet" href="css/style.css?v=2026-12-22">
 
   <!-- Lu avant l’affichage : prévient le CSS que JavaScript fonctionne,
        et décide s’il faut jouer l’écran d’arrivée. -->
-  <script src="js/arrivee.js"></script>
-  <script src="js/main.js" defer></script>
-  <script src="js/terminal.js" defer></script>
-  <script src="js/formulaire.js" defer></script>
+  <script src="js/arrivee.js?v=2026-12-22"></script>
+  <script src="js/main.js?v=2026-12-22" defer></script>
+  <script src="js/terminal.js?v=2026-12-22" defer></script>
+  <script src="js/formulaire.js?v=2026-12-22" defer></script>
 </head>
 <body>
   <!-- ============================================================

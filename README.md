@@ -128,6 +128,7 @@ Le dossier est suivi par **Git** : chaque version enregistrée (un « commit »)
 5. Le site est en ligne à `https://ton-pseudo.github.io` en une à deux minutes.
 
 **À chaque modification**, dans ce dossier :
+- si tu as touché au CSS ou à un JavaScript : dans `index.html`, change le numéro `?v=…` des fichiers (par exemple la date du jour). Sinon, les navigateurs qui ont déjà vu ton site gardent l’ancienne version en mémoire (le cache) pendant un moment ;
 - `git add .` : prépare les fichiers modifiés ;
 - `git commit -m "Ce que j’ai changé"` : enregistre une version ;
 - `git push` : envoie sur GitHub, qui remet le site à jour tout seul.
