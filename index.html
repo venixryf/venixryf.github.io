@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Sécurité : la « liste des invités » de la page (Content-Security-Policy).
        Le navigateur n’accepte que les fichiers du site et les polices Google.
-       Aucun code n’est écrit directement dans la page : tout code étranger serait bloqué. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+       Aucun code n’est écrit directement dans la page : tout code étranger serait bloqué.
+       Le formulaire « Laisser un message » ne peut envoyer que vers Web3Forms :
+       connect-src (envoi en coulisses) et form-action (envoi classique, sans JavaScript). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.web3forms.com; object-src 'none'; base-uri 'none'; form-action https://api.web3forms.com; upgrade-insecure-requests">
   <title>Lucas R. · Du câble au terminal</title>
   <meta name="description" content="Lucas R., technicien systèmes et réseaux en formation Administrateur Système DevOps. Du câblage des baies à la cybersécurité, puis à l’automatisation.">
   <meta name="theme-color" content="#100d18">
@@ -24,6 +26,7 @@
   <script src="js/arrivee.js"></script>
   <script src="js/main.js" defer></script>
   <script src="js/terminal.js" defer></script>
+  <script src="js/formulaire.js" defer></script>
 </head>
 <body>
   <!-- ============================================================
@@ -576,6 +579,50 @@
             <button class="chip" type="button" data-cmd="osi">osi</button>
             <button class="chip" type="button" data-cmd="contact">contact</button>
           </div>
+        </div>
+
+        <!-- FORMULAIRE « LAISSER UN MESSAGE » (géré par js/formulaire.js)
+             Le message part chez Web3Forms, qui me l’envoie par e-mail.
+             Pour changer la clé : remplace la valeur de access_key ci-dessous. -->
+        <div class="window message" id="message" data-reveal>
+          <div class="window-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>lucas@portfolio : ~/message.txt</span></div>
+          <form class="message-form" action="https://api.web3forms.com/submit" method="POST" data-formulaire aria-labelledby="titre-message">
+            <div class="message-head">
+              <h3 id="titre-message">Laisser un message</h3>
+              <p>Il m’arrive directement par e-mail.</p>
+            </div>
+
+            <!-- Réglages Web3Forms (invisibles). La clé est publique par conception :
+                 elle permet seulement de m’envoyer des e-mails. -->
+            <input type="hidden" name="access_key" value="99fc0394-0588-4c31-8e91-a54515f02153">
+            <input type="hidden" name="subject" value="Portfolio : nouveau message">
+            <input type="hidden" name="from_name" value="Portfolio Lucas R.">
+            <!-- Piège à robots : invisible pour les humains, seuls les robots le cochent -->
+            <input type="checkbox" name="botcheck" class="message-piege" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <p class="message-champ">
+              <label for="message-nom">Nom</label>
+              <input id="message-nom" name="name" type="text" autocomplete="name" required maxlength="100" placeholder="Votre nom">
+            </p>
+            <p class="message-champ">
+              <label for="message-email">E-mail</label>
+              <input id="message-email" name="email" type="email" autocomplete="email" required maxlength="150" placeholder="vous@entreprise.fr">
+            </p>
+            <p class="message-champ message-champ--large">
+              <label for="message-objet">Objet <span>(facultatif)</span></label>
+              <input id="message-objet" name="objet" type="text" maxlength="120" placeholder="Stage, question, échange…">
+            </p>
+            <p class="message-champ message-champ--large">
+              <label for="message-texte">Message</label>
+              <textarea id="message-texte" name="message" rows="6" required maxlength="5000" placeholder="Bonjour Lucas, …"></textarea>
+            </p>
+
+            <div class="message-pied">
+              <button class="btn btn--green" type="submit">Envoyer le message <span aria-hidden="true">↵</span></button>
+              <p class="message-note">Envoi via Web3Forms. Vos coordonnées servent uniquement à vous répondre.</p>
+            </div>
+            <p class="message-etat" role="status" aria-live="polite" data-formulaire-etat></p>
+          </form>
         </div>
       </div>
     </section>

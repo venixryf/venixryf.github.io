@@ -21,7 +21,7 @@ La page raconte le parcours comme un signal qui voyage :
 | 03 Outils | Le modèle OSI couche par couche, puis les compétences du CV | Les couches s’empilent, un signal remonte de la couche 1 à la 7 |
 | 04 Ce que j’aime | Contenu, HOH, curiosités (projets perso en brouillon) | Égaliseur |
 | 05 La suite | Le stage de 490 h | Frise des 3 périodes |
-| Contact | E-mail, LinkedIn, TryHackMe + mini-terminal | Le visiteur tape des commandes |
+| Contact | E-mail, LinkedIn, TryHackMe, mini-terminal + formulaire « Laisser un message » | Le visiteur tape des commandes, ou écrit un message qui m’arrive par e-mail |
 
 Tout le contenu vient de ton dernier CV (23/11/2026, rangé dans ton dossier école).
 Sur le site, le nom affiché est toujours « Lucas R. ».
@@ -35,6 +35,7 @@ Portfolio/
 ├── js/arrivee.js    décide s’il faut jouer l’ÉCRAN D’ARRIVÉE (lu avant l’affichage)
 ├── js/main.js       les animations liées au DÉFILEMENT + la démo WAF
 ├── js/terminal.js   le MINI-TERMINAL de la section Contact
+├── js/formulaire.js le FORMULAIRE « Laisser un message » (envoi via Web3Forms)
 └── assets/          (vide pour l’instant) images, polices…
 ```
 
@@ -58,6 +59,11 @@ Chaque fichier commence par un sommaire, et chaque partie est commentée.
   ```
   `--n` est le numéro de la couche : il choisit la couleur (violet pour la couche 1, le câble ; vert pour la 7, le terminal) et l’ordre de l’animation.
 - **Changer un lien** (LinkedIn, TryHackMe) : dans `index.html` (section Contact) **et** en haut de `js/terminal.js` (`LINKEDIN`, `TRYHACKME`).
+- **Le formulaire de contact** : il passe par **Web3Forms**, un service gratuit qui envoie chaque message par e-mail (pas de serveur à gérer).
+  - **La clé** : elle est dans `index.html` (cherche `access_key`). Pour en changer, remplace sa valeur par la nouvelle clé reçue sur web3forms.com. Elle est publique par conception : elle permet seulement de t’envoyer des e-mails.
+  - **Les messages arrivent** à l’adresse que tu as donnée à Web3Forms. L’objet de l’e-mail est « Portfolio : » suivi de l’objet tapé par le visiteur. Clique sur « Répondre » : ta réponse part directement vers le visiteur.
+  - **Sans JavaScript**, le formulaire marche aussi : le visiteur voit alors la page de confirmation de Web3Forms.
+  - **Pour tester** : envoie-toi un message depuis le site en ligne, puis regarde ta boîte mail (et les spams la première fois).
 
 ## Comment marchent les animations (5 techniques)
 
@@ -89,6 +95,7 @@ Aucune bibliothèque externe : le site pèse environ 100 Ko, plus les polices.
 - **Mini-terminal** : ce que tape le visiteur est affiché avec `textContent` (comme du texte), jamais avec `innerHTML` (comme du code). Sinon, quelqu’un pourrait injecter du code dans la page (faille XSS). Test fait : `<img src=x onerror=alert(1)>` s’affiche comme du texte, sans être exécuté.
 - **Liste des invités (CSP)** : en haut de `index.html`, la balise `Content-Security-Policy` dit au navigateur quelles sources sont autorisées : les fichiers du site et les polices Google. Tout le code est rangé dans des fichiers (`js/`), aucun n’est écrit directement dans la page : si un jour du code étranger s’y glissait, le navigateur refuserait de l’exécuter.
 - **Liens externes** : ils s’ouvrent dans un nouvel onglet avec `rel="noopener"`, pour que le site visité ne puisse pas agir sur le tien.
+- **Formulaire** : la protection CSP autorise l’envoi vers `api.web3forms.com` **et nulle part ailleurs** (`connect-src` pour l’envoi en coulisses, `form-action` pour l’envoi classique). Une case invisible (`botcheck`) piège les robots. Les réponses s’affichent avec `textContent`, comme dans le mini-terminal.
 - **`.gitignore`** : la liste des fichiers que Git n’envoie jamais en ligne (fichiers Windows, PDF, documents Word, `brouillons/`, `vieux SITE LR/`).
 - **Pas de serveur, pas de base de données, pas de mot de passe** : il n’y a rien à pirater côté site. Ce qu’il faut protéger, c’est ton **compte GitHub** (mot de passe unique + double authentification).
 

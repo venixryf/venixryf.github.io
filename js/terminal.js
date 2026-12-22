@@ -86,6 +86,7 @@
       { texte: MAIL, lien: 'mailto:' + MAIL },
       { texte: 'LinkedIn', lien: LINKEDIN },
       { texte: 'TryHackMe', lien: TRYHACKME },
+      { texte: '→ ou laisser un message ici', lien: '#message' },
     ],
     ping: () => [
       'PING lucas (Île-de-France)',
