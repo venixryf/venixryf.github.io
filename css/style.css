@@ -22,6 +22,7 @@
    15. Apparitions au défilement
    16. Écrans moyens et grands
    17. Mouvement réduit
+   18. Écran d’arrivée
    ========================================================== */
 
 
@@ -50,6 +51,7 @@
   --radius: 14px;
   --header: 64px;
   --track-pad: 44px;                 /* place réservée au câble, à gauche */
+  --arrivee: 0s;                        /* retard de l’accueil pendant l’écran d’arrivée (partie 18) */
 }
 
 
@@ -304,9 +306,9 @@ html:not(.js) .menu-btn { display: none; }
   /* Astuce du « trait qui se dessine » : le trait est découpé en un seul tiret
      décalé de toute sa longueur, puis on ramène le décalage à 0. */
   stroke-dasharray: 1; stroke-dashoffset: 1;
-  animation: draw 1.4s .3s cubic-bezier(.6, 0, .2, 1) forwards;
+  animation: draw 1.4s calc(.3s + var(--arrivee)) cubic-bezier(.6, 0, .2, 1) forwards;
 }
-.cable-end { opacity: 0; animation: fade .3s 1.6s forwards; }
+.cable-end { opacity: 0; animation: fade .3s calc(1.6s + var(--arrivee)) forwards; }
 .packet { fill: var(--green); filter: drop-shadow(0 0 6px var(--green)); }
 
 .term-body { fill: #0c0a12; stroke: #3a3148; }
@@ -314,7 +316,7 @@ html:not(.js) .menu-btn { display: none; }
 .term-dot { fill: #3a3148; }
 .term-dot--on { fill: var(--green); }
 .term-title { font: 12px var(--f-mono); fill: var(--quiet); }
-.term-line { font: 15px var(--f-mono); fill: var(--paper); opacity: 0; animation: fade .4s forwards var(--d, 0s); }
+.term-line { font: 15px var(--f-mono); fill: var(--paper); opacity: 0; animation: fade .4s forwards calc(var(--d, 0s) + var(--arrivee)); }
 .term-line .p { fill: var(--purple); }
 .term-line--muted { fill: var(--muted); }
 .term-cursor { fill: var(--green); animation: blink 1.1s steps(1) infinite; }
@@ -1104,3 +1106,71 @@ html:not(.js) .menu-btn { display: none; }
 .calme .term-line, .calme .cable-end { opacity: 1; }
 .calme .plug { height: auto; }
 .calme .plug-sticky { position: relative; height: auto; padding-block: 96px; }
+
+
+/* 18. ÉCRAN D’ARRIVÉE ------------------------------------------
+   Affiché seulement quand js/arrivee.js a mis la classe « arrivee » sur
+   la page (première visite de l’onglet, animations autorisées).
+   Tout est en CSS : même si main.js ne se chargeait pas, le rideau
+   remonterait tout seul à 1,25 s.
+   Pendant ce temps, les animations de l’accueil attendent (--arrivee),
+   pour que le visiteur voie le câble se dessiner. */
+.arrivee { --arrivee: 1.25s; }
+
+.arrivee-ecran { display: none; }
+.arrivee .arrivee-ecran {
+  position: fixed; inset: 0; z-index: 200;
+  display: grid; place-items: center;
+  background: radial-gradient(60% 50% at 50% 60%, #a56cff22, transparent 70%), var(--ink);
+  color: var(--paper); font-family: var(--f-mono);
+  animation: arrivee-sortie .55s cubic-bezier(.7, 0, .2, 1) 1.25s forwards;
+}
+/* Un clic ou une touche : le rideau remonte tout de suite */
+.arrivee-ecran.passe { animation: arrivee-passe .35s cubic-bezier(.7, 0, .2, 1) forwards; }
+
+/* Le bord du rideau : un câble vert qui brille */
+.arrivee-ecran::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: var(--green); box-shadow: 0 0 18px var(--green), 0 0 4px var(--green);
+}
+
+.arrivee-boite { width: min(380px, 84vw); }
+.arrivee-titre { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+.arrivee-titre b { color: var(--green); font-weight: 500; }
+.arrivee-titre i {
+  display: inline-block; width: 8px; height: 14px; margin-left: 4px; vertical-align: -2px;
+  background: var(--green); animation: blink .5s steps(1) infinite;
+}
+
+/* La pile : 7 en haut, 1 en bas. Elle s’allume de bas en haut,
+   une couche toutes les 115 ms. Mêmes couleurs que la partie 11. */
+.arrivee-pile { display: flex; flex-direction: column-reverse; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.arrivee-couche {
+  --d: calc((var(--n) - 1) * 115ms);
+  --c: var(--purple);
+  display: grid; grid-template-columns: 22px 108px minmax(0, 1fr); align-items: center; gap: 10px;
+  font-size: 12px; color: var(--quiet);
+  animation: arrivee-allume .2s ease var(--d) forwards;
+}
+@supports (color: color-mix(in oklab, red, blue)) {
+  .arrivee-couche { --c: color-mix(in oklab, var(--green) calc((var(--n) - 1) * 100% / 6), var(--purple)); }
+}
+.arrivee-couche b { font-weight: 500; }
+.arrivee-couche span { height: 6px; border-radius: 3px; background: #ffffff10; overflow: hidden; }
+.arrivee-couche span::before {
+  content: ""; display: block; height: 100%;
+  background: var(--c); box-shadow: 0 0 10px var(--c);
+  transform: scaleX(0); transform-origin: left;
+  animation: arrivee-remplit .22s ease-out var(--d) forwards;
+}
+
+.arrivee-ok { margin: 18px 0 0; font-size: 13px; color: var(--green); opacity: 0; animation: fade .2s .9s forwards; }
+.arrivee-ok span { color: var(--paper); }
+
+@keyframes arrivee-sortie  { to { transform: translateY(-101%); visibility: hidden; } }
+@keyframes arrivee-passe { to { transform: translateY(-101%); visibility: hidden; } }
+@keyframes arrivee-allume   { to { color: var(--paper); } }
+@keyframes arrivee-remplit { to { transform: scaleX(1); } }
+
+/* Sécurité en plus : jamais d’écran d’arrivée en mouvement réduit */
+@media (prefers-reduced-motion: reduce) { .arrivee-ecran { display: none !important; } }

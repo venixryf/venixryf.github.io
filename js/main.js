@@ -8,6 +8,7 @@
    5. Le branchement (le câble devient terminal)
    6. La démo WAF
    7. Le menu qui suit la section affichée, le bouton flottant
+   8. L’écran d’arrivée (passer au clic, puis le retirer)
    ========================================================== */
 (() => {
   'use strict';
@@ -256,4 +257,35 @@
   // L’année du pied de page se met à jour toute seule.
   const annee = document.querySelector('[data-annee]');
   if (annee) annee.textContent = new Date().getFullYear();
+
+  // 8. L’ÉCRAN D’ARRIVÉE ----------------------------------------------
+  // L’animation est en CSS (partie 18). Ici, on ajoute seulement :
+  // - un clic ou une touche pour passer ;
+  // - le retrait de l’écran une fois le rideau remonté ;
+  // - une pause du petit paquet vert de l’accueil (animation SVG),
+  //   qui attend 1,25 s comme le reste de l’accueil.
+  const ecran = document.querySelector('.arrivee-ecran');
+  if (ecran && racine.classList.contains('arrivee')) {
+    const dessinAccueil = document.querySelector('.hero-svg');
+    if (dessinAccueil && dessinAccueil.pauseAnimations) {
+      dessinAccueil.pauseAnimations();
+      setTimeout(() => dessinAccueil.unpauseAnimations(), 1250);
+    }
+
+    const passer = () => { ecran.classList.add('passe'); arreterDePasser(); };
+    const arreterDePasser = () => {
+      removeEventListener('keydown', passer);
+      removeEventListener('pointerdown', passer);
+    };
+    addEventListener('keydown', passer);
+    addEventListener('pointerdown', passer);
+
+    // On écoute l’animation du rideau lui-même (pas celles des couches, à l’intérieur).
+    // Il commence à remonter : trop tard pour « passer », ça le ferait sauter.
+    ecran.addEventListener('animationstart', (e) => { if (e.target === ecran) arreterDePasser(); });
+    // Il est remonté : on le retire de la page.
+    ecran.addEventListener('animationend', (e) => { if (e.target === ecran) ecran.remove(); });
+    // Filet de sécurité, au cas où le navigateur n’enverrait pas ces signaux.
+    setTimeout(() => { arreterDePasser(); ecran.remove(); }, 3000);
+  }
 })();

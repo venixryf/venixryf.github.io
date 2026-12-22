@@ -4,10 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Sécurité : la « liste des invités » de la page (Content-Security-Policy).
-       Le navigateur n’accepte que les fichiers du site, les polices Google et le petit script
-       plus bas (reconnu par son empreinte sha256). Tout autre code serait bloqué.
-       Si tu modifies ce petit script, il faut recalculer son empreinte (voir le README). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+       Le navigateur n’accepte que les fichiers du site et les polices Google.
+       Aucun code n’est écrit directement dans la page : tout code étranger serait bloqué. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <title>Lucas R. · Du câble au terminal</title>
   <meta name="description" content="Lucas R., technicien systèmes et réseaux en formation Administrateur Système DevOps. Du câblage des baies à la cybersécurité, puis à l’automatisation.">
   <meta name="theme-color" content="#100d18">
@@ -20,12 +19,36 @@
 
   <link rel="stylesheet" href="css/style.css">
 
-  <!-- Prévient le CSS que JavaScript fonctionne. Sans JavaScript, tout le contenu reste visible. -->
-  <script>document.documentElement.classList.add('js');</script>
+  <!-- Lu avant l’affichage : prévient le CSS que JavaScript fonctionne,
+       et décide s’il faut jouer l’écran d’arrivée. -->
+  <script src="js/arrivee.js"></script>
   <script src="js/main.js" defer></script>
   <script src="js/terminal.js" defer></script>
 </head>
 <body>
+  <!-- ============================================================
+       ÉCRAN D’ARRIVÉE : la pile OSI s’allume de la couche 1 à la 7,
+       puis l’écran remonte comme un rideau (1,8 s en tout).
+       Seulement à la première visite de l’onglet, jamais en mouvement
+       réduit. Un clic ou une touche le fait passer. Décoratif :
+       les lecteurs d’écran l’ignorent (aria-hidden).
+       ============================================================ -->
+  <div class="arrivee-ecran" aria-hidden="true">
+    <div class="arrivee-boite">
+      <p class="arrivee-titre"><b>›_</b> connexion à lucas@parcours<i></i></p>
+      <ol class="arrivee-pile">
+        <li class="arrivee-couche" style="--n:1"><b>1</b>Physique<span></span></li>
+        <li class="arrivee-couche" style="--n:2"><b>2</b>Liaison<span></span></li>
+        <li class="arrivee-couche" style="--n:3"><b>3</b>Réseau<span></span></li>
+        <li class="arrivee-couche" style="--n:4"><b>4</b>Transport<span></span></li>
+        <li class="arrivee-couche" style="--n:5"><b>5</b>Session<span></span></li>
+        <li class="arrivee-couche" style="--n:6"><b>6</b>Présentation<span></span></li>
+        <li class="arrivee-couche" style="--n:7"><b>7</b>Application<span></span></li>
+      </ol>
+      <p class="arrivee-ok">[ OK ] <span>Lien établi. Bienvenue.</span></p>
+    </div>
+  </div>
+
   <a class="skip-link" href="#contenu">Aller au contenu</a>
 
   <!-- ============================================================

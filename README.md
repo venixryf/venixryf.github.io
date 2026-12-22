@@ -3,7 +3,7 @@
 Site statique : du HTML, du CSS et du JavaScript, sans rien à installer.
 Pour le voir : **double-clique sur `index.html`**.
 
-L’ancienne version (faite avec ChatGPT) est conservée telle quelle dans `Desktop\SITE LR\`.
+L’ancienne version (faite avec ChatGPT) est conservée dans `vieux SITE LR\`, sur ton PC seulement (elle ne part pas en ligne).
 
 ---
 
@@ -13,6 +13,7 @@ La page raconte le parcours comme un signal qui voyage :
 
 | Section | Ce qu’elle dit | Ce qui bouge |
 |---|---|---|
+| Écran d’arrivée | « Connexion » au site | La pile OSI s’allume de 1 à 7, puis l’écran remonte comme un rideau (1,8 s, première visite seulement) |
 | Accueil | Qui je suis + 3 chiffres clés du CV | Un câble part d’un switch et se branche sur un terminal |
 | Acte 1 · Le câble | Ipsilan Networks, VINCI pour Thales (couches OSI 1 → 2) | Un câble violet se remplit au défilement ; la baie se câble, le plan se dessine |
 | Le branchement | Le tournant de 2022 | La prise avance avec le défilement, se branche, le terminal démarre |
@@ -31,6 +32,7 @@ Sur le site, le nom affiché est toujours « Lucas R. ».
 Portfolio/
 ├── index.html       le CONTENU : tous les textes, dans l’ordre de la page
 ├── css/style.css    l’APPARENCE : couleurs, polices, mise en page, animations
+├── js/arrivee.js    décide s’il faut jouer l’ÉCRAN D’ARRIVÉE (lu avant l’affichage)
 ├── js/main.js       les animations liées au DÉFILEMENT + la démo WAF
 ├── js/terminal.js   le MINI-TERMINAL de la section Contact
 └── assets/          (vide pour l’instant) images, polices…
@@ -54,15 +56,17 @@ Chaque fichier commence par un sommaire, et chaque partie est commentée.
     <div class="osi-detail"> exemples + « Chez moi » </div>
   </details>
   ```
-  `--n` est le numéro de la couche : il choisit la couleur (du violet en haut au vert en bas) et l’ordre de l’animation.
+  `--n` est le numéro de la couche : il choisit la couleur (violet pour la couche 1, le câble ; vert pour la 7, le terminal) et l’ordre de l’animation.
 - **Changer un lien** (LinkedIn, TryHackMe) : dans `index.html` (section Contact) **et** en haut de `js/terminal.js` (`LINKEDIN`, `TRYHACKME`).
 
-## Comment marchent les animations (4 techniques)
+## Comment marchent les animations (5 techniques)
 
 1. **Apparition au défilement.** Un « observateur » (`IntersectionObserver`) prévient quand un bloc entre à l’écran. JavaScript lui ajoute la classe `is-visible`, et le CSS fait la transition (fondu, glissement).
 2. **Animations qui suivent le défilement.** À chaque image, `main.js` calcule où on en est et écrit une valeur entre 0 et 1 dans une variable CSS : `--p` pour le câble, `--k` pour la prise. Le CSS s’en sert pour remplir le câble ou faire avancer la prise.
 3. **Le trait qui se dessine.** Pour les SVG (câble de l’accueil, plan électrique) : le trait est découpé en un seul tiret, décalé de toute sa longueur (`stroke-dashoffset`), puis on ramène le décalage à 0.
 4. **La démo WAF.** Chaque requête est un petit élément créé par JavaScript et animé avec `element.animate()`.
+5. **L’écran d’arrivée.** `js/arrivee.js` est lu tout en haut de la page, avant l’affichage. À la première visite de l’onglet, il ajoute la classe `arrivee` (il s’en souvient grâce à `sessionStorage`, une mémoire qui dure le temps de l’onglet). Le CSS (partie 18) fait tout le reste : les couches s’allument une à une (`animation-delay`), puis le rideau remonte (`translateY`). Pendant ce temps, les animations de l’accueil attendent grâce à la variable `--arrivee`. `main.js` ajoute seulement le clic ou la touche pour passer, puis retire l’écran.
+   Pour le revoir : ouvre le site dans un **nouvel onglet**.
 
 **Le modèle OSI, sans JavaScript.** La pile de couches n’utilise que du HTML et du CSS :
 - `<details>` / `<summary>` : le navigateur gère seul l’ouverture, la fermeture, le clavier (Entrée, Espace) et les lecteurs d’écran.
@@ -75,19 +79,17 @@ Aucune bibliothèque externe : le site pèse environ 100 Ko, plus les polices.
 
 ## Accessibilité
 
-- **Mouvement réduit** : si le visiteur a coupé les animations dans son système, tout s’affiche d’emblée, sans mouvement. Pour voir cette version : ajoute `?calme` à l’adresse.
+- **Mouvement réduit** : si le visiteur a coupé les animations dans son système, tout s’affiche d’emblée, sans mouvement, et sans écran d’arrivée. Pour voir cette version : ajoute `?calme` à l’adresse.
 - **Clavier** : la touche Tab passe partout. Le premier élément est « Aller au contenu ». Échap ferme le menu mobile.
-- **Lecteurs d’écran** : les dessins décoratifs sont masqués (`aria-hidden`), les animations ont un texte équivalent.
+- **Lecteurs d’écran** : les dessins décoratifs et l’écran d’arrivée sont masqués (`aria-hidden`), les animations ont un texte équivalent.
 - **Sans JavaScript** : tout le contenu reste visible.
 
 ## Sécurité
 
 - **Mini-terminal** : ce que tape le visiteur est affiché avec `textContent` (comme du texte), jamais avec `innerHTML` (comme du code). Sinon, quelqu’un pourrait injecter du code dans la page (faille XSS). Test fait : `<img src=x onerror=alert(1)>` s’affiche comme du texte, sans être exécuté.
-- **Liste des invités (CSP)** : en haut de `index.html`, la balise `Content-Security-Policy` dit au navigateur quelles sources sont autorisées : les fichiers du site, les polices Google, et le petit script d’une ligne reconnu par son empreinte `sha256`. Si un jour du code étranger se glissait dans la page, le navigateur refuserait de l’exécuter.
-  Si tu modifies ce petit script, recalcule son empreinte (PowerShell, Git Bash) :
-  `printf "%s" "le script" | openssl dgst -sha256 -binary | base64`
+- **Liste des invités (CSP)** : en haut de `index.html`, la balise `Content-Security-Policy` dit au navigateur quelles sources sont autorisées : les fichiers du site et les polices Google. Tout le code est rangé dans des fichiers (`js/`), aucun n’est écrit directement dans la page : si un jour du code étranger s’y glissait, le navigateur refuserait de l’exécuter.
 - **Liens externes** : ils s’ouvrent dans un nouvel onglet avec `rel="noopener"`, pour que le site visité ne puisse pas agir sur le tien.
-- **`.gitignore`** : la liste des fichiers que Git n’envoie jamais en ligne (fichiers Windows, PDF, documents Word).
+- **`.gitignore`** : la liste des fichiers que Git n’envoie jamais en ligne (fichiers Windows, PDF, documents Word, `brouillons/`, `vieux SITE LR/`).
 - **Pas de serveur, pas de base de données, pas de mot de passe** : il n’y a rien à pirater côté site. Ce qu’il faut protéger, c’est ton **compte GitHub** (mot de passe unique + double authentification).
 
 ## À compléter
