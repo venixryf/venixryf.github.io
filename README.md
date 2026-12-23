@@ -38,8 +38,8 @@ Portfolio/
 ├── js/arrivee.js    décide s’il faut jouer l’ÉCRAN D’ARRIVÉE (lu avant l’affichage)
 ├── js/main.js       les animations liées au DÉFILEMENT + la démo WAF
 ├── js/terminal.js   le MINI-TERMINAL de la section Contact
-├── js/formulaire.js le FORMULAIRE « Laisser un message » (Bird si branché, sinon Web3Forms)
-├── relais-bird/     le RELAIS vers Bird : ce code tourne chez Cloudflare, pas dans la page
+├── js/formulaire.js le FORMULAIRE « Laisser un message » (SMS par le relais, e-mail par Web3Forms)
+├── relais-bird/     le RELAIS (SMS, et Bird en option) : ce code tourne chez Cloudflare, pas dans la page
 └── assets/          (vide pour l’instant) images, polices…
 ```
 
@@ -75,27 +75,58 @@ Chaque fichier commence par un sommaire, et chaque partie est commentée.
   - **Sans JavaScript**, le formulaire marche aussi : le visiteur voit alors la page de confirmation de Web3Forms.
   - **Pour tester** : envoie-toi un message depuis le site en ligne, puis regarde ta boîte mail (et les spams la première fois).
 
-## Brancher le formulaire sur Bird
+## Recevoir un SMS quand quelqu’un écrit
 
-Bird (bird.com) envoie l’e-mail. Sa clé est **secrète**, alors que tout le code du site est public. Le message passe donc par un petit programme, le **relais**, qui garde la clé cachée :
+Gratuit, sans abonnement : c’est **ton téléphone Android** qui envoie le SMS à ton propre numéro, avec ton forfait (SMS illimités).
 
 ```
-visiteur → formulaire → relais (Cloudflare) → Bird → ta boîte mail
-                 └── si Bird ne répond pas → Web3Forms (secours)
+visiteur → formulaire ─┬→ relais (Cloudflare) → MacroDroid (ton téléphone) → un SMS
+                       └→ Web3Forms → le message complet, par e-mail
 ```
 
-1. **Bird** : crée un compte sur bird.com, avec l’adresse qui doit recevoir les messages. Dans Platform tools → Developer tools → API keys, crée une clé avec le seul droit **emails : write**. Elle ne s’affiche qu’une fois.
-2. **Cloudflare** : crée un compte gratuit, puis dans Workers & Pages crée un Worker nommé `relais-portfolio`. Remplace son code par celui de `relais-bird/worker.js`, puis déploie.
-3. **Les réglages du Worker** (Settings → Variables and Secrets) :
-   - `BIRD_API_KEY`, type **Secret** : la clé Bird. Ne la colle nulle part ailleurs : ni dans le site, ni dans un message.
-   - `DESTINATAIRE`, type **Text** : l’adresse de ton compte Bird.
-4. **Vérifier** : ouvre l’adresse du Worker (`https://relais-portfolio.….workers.dev`). Elle doit afficher `"pret":true`.
-5. **Relier le site**, dans `index.html` **et** `en/index.html` :
-   - ajoute l’adresse du Worker dans la balise du formulaire : `data-relais="https://…workers.dev"` ;
-   - ajoute la même adresse dans la protection CSP, après `connect-src 'self'` ;
-   - adapte la petite mention sous le bouton (« Envoi via… »).
+Pourquoi un relais ? Tout le code du site est public. Le lien qui réveille ton téléphone est **secret** : le relais le garde caché.
 
-Limites sans nom de domaine : Bird prête une adresse d’expéditeur (`onboarding@messagebird.dev`) qui n’écrit qu’aux membres vérifiés de ton compte, 50 e-mails par jour au maximum. C’est suffisant ici, puisque tu es le seul destinataire.
+### Les verrous contre l’envoi en boucle
+
+| Verrou | Où | Effet |
+|---|---|---|
+| 5 SMS par jour, 2 minutes entre deux | relais (`SMS_PAR_JOUR`, `SMS_PAUSE`) | au-delà, plus de SMS jusqu’au lendemain |
+| 5 SMS par jour | ton téléphone (variable `compteur`) | tient même si quelqu’un trouve le lien secret |
+| Numéro écrit dans l’appli | ton téléphone | personne ne peut choisir un autre destinataire |
+| 160 caractères simples | relais | un message = un seul SMS |
+| Compteur en panne = pas de SMS | relais | la protection passe avant l’envoi |
+
+Quand la limite est atteinte, rien n’est perdu : le message complet arrive toujours par e-mail.
+
+### 1. Sur le téléphone : MacroDroid (Play Store, version gratuite)
+
+**Macro « SMS portfolio »**
+- **Déclencheur** : Webhook (URL), identifiant `portfolio`. Active « Enregistrer le corps dans une variable texte » : nouvelle variable **locale** `texte`.
+- **Actions**, dans cet ordre :
+  1. Définir une variable : `compteur` (nouvelle, **globale**, type entier), valeur **+ 1** ;
+  2. Envoyer un SMS : ton numéro, message `{lv=texte}`.
+- **Contrainte** : variable MacroDroid `compteur` **inférieure à 5**.
+
+**Macro « Remise à zéro »**
+- **Déclencheur** : Jour/Heure, 00:00, tous les jours.
+- **Action** : Définir une variable : `compteur` = 0.
+
+Ne mets **jamais** de déclencheur « SMS reçu » : c’est ce qui créerait une boucle.
+
+### 2. Dans Cloudflare (Worker `relais-portfolio` → Settings)
+
+- `SMS_WEBHOOK`, type **Secret** : le lien donné par MacroDroid (`https://trigger.macrodroid.com/…/portfolio`). Ne le colle nulle part ailleurs.
+- `COMPTEUR`, liaison **KV namespace** vers `compteur-sms` : la mémoire du relais.
+- En option, un e-mail par **Bird** : `BIRD_API_KEY` (type **Secret**, droit « emails : write » seulement) et `DESTINATAIRE` (type **Text**, l’adresse de ton compte Bird). Bird remplace alors Web3Forms, qui reste en secours.
+
+Pour vérifier : l’adresse du relais (`https://relais-portfolio.venixoff.workers.dev`) doit afficher `"sms":true`.
+
+### 3. Le lien avec le site (déjà fait), dans `index.html` **et** `en/index.html`
+
+- l’adresse du relais dans la balise du formulaire : `data-relais="https://…workers.dev"` ;
+- la même adresse dans la protection CSP, après `connect-src 'self'`.
+
+**Pour tout couper d’un geste** : désactive la macro « SMS portfolio » dans MacroDroid. **Si le lien secret fuit** : dans MacroDroid, génère un nouvel identifiant d’appareil, puis remplace `SMS_WEBHOOK`.
 
 ## Comment marchent les animations (5 techniques)
 
@@ -127,7 +158,7 @@ Aucune bibliothèque externe : le site pèse environ 100 Ko, plus les polices.
 - **Mini-terminal** : ce que tape le visiteur est affiché avec `textContent` (comme du texte), jamais avec `innerHTML` (comme du code). Sinon, quelqu’un pourrait injecter du code dans la page (faille XSS). Test fait : `<img src=x onerror=alert(1)>` s’affiche comme du texte, sans être exécuté.
 - **Liste des invités (CSP)** : en haut de `index.html`, la balise `Content-Security-Policy` dit au navigateur quelles sources sont autorisées : les fichiers du site et les polices Google. Tout le code est rangé dans des fichiers (`js/`), aucun n’est écrit directement dans la page : si un jour du code étranger s’y glissait, le navigateur refuserait de l’exécuter.
 - **Liens externes** : ils s’ouvrent dans un nouvel onglet avec `rel="noopener"`, pour que le site visité ne puisse pas agir sur le tien.
-- **Formulaire** : la protection CSP autorise l’envoi vers `api.web3forms.com` **et nulle part ailleurs** (`connect-src` pour l’envoi en coulisses, `form-action` pour l’envoi classique). Quand le relais Bird sera branché, son adresse s’ajoutera à cette liste. Le relais refuse tout ce qui ne vient pas du portfolio et revérifie chaque champ. Une case invisible (`botcheck`) piège les robots. Les réponses s’affichent avec `textContent`, comme dans le mini-terminal.
+- **Formulaire** : la protection CSP autorise l’envoi vers `api.web3forms.com` et le relais, **et nulle part ailleurs** (`connect-src` pour l’envoi en coulisses, `form-action` pour l’envoi classique). Le relais refuse les autres sites, revérifie chaque champ et limite les SMS (voir « Les verrous »). Une case invisible (`botcheck`) piège les robots. Les réponses s’affichent avec `textContent`, comme dans le mini-terminal.
 - **`.gitignore`** : la liste des fichiers que Git n’envoie jamais en ligne (fichiers Windows, PDF, documents Word, `brouillons/`, `vieux SITE LR/`).
 - **Pas de serveur, pas de base de données, pas de mot de passe** : il n’y a rien à pirater côté site. Ce qu’il faut protéger, c’est ton **compte GitHub** (mot de passe unique + double authentification).
 

@@ -6,9 +6,9 @@
   <!-- Sécurité : la « liste des invités » de la page (Content-Security-Policy).
        Le navigateur n’accepte que les fichiers du site et les polices Google.
        Aucun code n’est écrit directement dans la page : tout code étranger serait bloqué.
-       Le formulaire « Laisser un message » ne peut envoyer que vers Web3Forms :
+       Le formulaire « Laisser un message » ne peut envoyer que vers Web3Forms et mon relais (SMS) :
        connect-src (envoi en coulisses) et form-action (envoi classique, sans JavaScript). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.web3forms.com; object-src 'none'; base-uri 'none'; form-action https://api.web3forms.com; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.web3forms.com https://relais-portfolio.venixoff.workers.dev; object-src 'none'; base-uri 'none'; form-action https://api.web3forms.com; upgrade-insecure-requests">
   <title>Lucas R. · Du câble au terminal</title>
   <meta name="description" content="Lucas R., technicien systèmes et réseaux en formation Administrateur Système DevOps. Du câblage des baies à la cybersécurité, puis à l’automatisation.">
   <meta name="theme-color" content="#100d18">
@@ -27,14 +27,14 @@
        et le JavaScript en mémoire (le cache) : quand tu modifies l’un de ces fichiers,
        change ce numéro partout (par exemple la date du jour), sinon les visiteurs
        récents garderaient l’ancienne version. -->
-  <link rel="stylesheet" href="css/style.css?v=2026-12-23b">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-23c">
 
   <!-- Lu avant l’affichage : prévient le CSS que JavaScript fonctionne,
        et décide s’il faut jouer l’écran d’arrivée. -->
-  <script src="js/arrivee.js?v=2026-12-23b"></script>
-  <script src="js/main.js?v=2026-12-23b" defer></script>
-  <script src="js/terminal.js?v=2026-12-23b" defer></script>
-  <script src="js/formulaire.js?v=2026-12-23b" defer></script>
+  <script src="js/arrivee.js?v=2026-12-23c"></script>
+  <script src="js/main.js?v=2026-12-23c" defer></script>
+  <script src="js/terminal.js?v=2026-12-23c" defer></script>
+  <script src="js/formulaire.js?v=2026-12-23c" defer></script>
 </head>
 <body>
   <!-- ============================================================
@@ -709,7 +709,7 @@ node1 : ok=4 <i class="modif">changed=1</i> failed=0</pre>
              Pour changer la clé : remplace la valeur de access_key ci-dessous. -->
         <div class="window message" id="message" data-reveal>
           <div class="window-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>lucas@portfolio : ~/message.txt</span></div>
-          <form class="message-form" action="https://api.web3forms.com/submit" method="POST" data-formulaire aria-labelledby="titre-message">
+          <form class="message-form" action="https://api.web3forms.com/submit" method="POST" data-formulaire data-relais="https://relais-portfolio.venixoff.workers.dev" aria-labelledby="titre-message">
             <div class="message-head">
               <h3 id="titre-message">Laisser un message</h3>
               <p>Il m’arrive directement par e-mail.</p>
@@ -742,7 +742,7 @@ node1 : ok=4 <i class="modif">changed=1</i> failed=0</pre>
 
             <div class="message-pied">
               <button class="btn btn--green" type="submit">Envoyer le message <span aria-hidden="true">↵</span></button>
-              <p class="message-note">Envoi via Web3Forms. Vos coordonnées servent uniquement à vous répondre.</p>
+              <p class="message-note">Envoi via Web3Forms, avec une alerte SMS sur mon téléphone. Vos coordonnées servent uniquement à vous répondre.</p>
             </div>
             <p class="message-etat" role="status" aria-live="polite" data-formulaire-etat></p>
           </form>
