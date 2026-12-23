@@ -85,14 +85,15 @@ Chaque fichier commence par un sommaire, et chaque partie est commentée.
 ```
 choix « E-mail » → Web3Forms → le message complet, par e-mail
 
-choix « SMS » ─┬→ relais (Cloudflare) → MacroDroid (ton téléphone) → un SMS
+choix « SMS » ─┬→ relais (Cloudflare) ─┬→ 1. Infobip (API) → un SMS
+               │                       └→ 2. en secours : MacroDroid (ton téléphone) → un SMS
                └→ Web3Forms → le message complet, par e-mail
 ```
 
 Le choix « E-mail » n’utilise aucun SMS. Avec le choix « SMS », le texte complet part **aussi** par e-mail, car un SMS est coupé à 160 caractères. Si le SMS ne peut pas partir, l’e-mail part quand même et le visiteur en est informé.
 
-- **MacroDroid**, la solution choisie : c’est ton téléphone Android qui envoie le SMS à ton propre numéro, avec ton forfait (SMS illimités). Il doit avoir Internet (4G ou Wi-Fi) pour être réveillé.
-- **L’API Infobip**, en option (pas utilisée) : un opérateur sur Internet, donc le SMS arrive même sans données mobiles. Essai gratuit limité à 15 SMS et 14 jours. Si tu la règles un jour, le relais l’essaie en premier et garde MacroDroid en secours. Pense alors à changer « SMS via MacroDroid » sous le bouton du formulaire, dans les deux pages.
+- **L’API Infobip**, essayée en premier : un opérateur sur Internet envoie le SMS, donc il arrive même sans données mobiles. Essai gratuit : 15 SMS pendant 14 jours, seulement vers ton numéro vérifié.
+- **MacroDroid**, en secours : c’est ton téléphone Android qui envoie le SMS à ton propre numéro, avec ton forfait (SMS illimités). Il prend la suite si Infobip n’est pas réglé, refuse, tombe en panne, ou quand l’essai est fini. Il doit avoir Internet (4G ou Wi-Fi) pour être réveillé.
 
 Pourquoi un relais ? Tout le code du site est public. La clé de l’API, ton numéro et le lien qui réveille ton téléphone sont **secrets** : le relais les garde cachés.
 
@@ -126,11 +127,11 @@ Ne mets **jamais** de déclencheur « SMS reçu » : c’est ce qui créerait un
 ### 2. Dans Cloudflare (Worker `relais-portfolio` → Settings)
 
 - `SMS_WEBHOOK`, type **Secret** : le lien donné par MacroDroid (`https://trigger.macrodroid.com/…/portefolio`). Ne le colle nulle part ailleurs.
-- **Seulement pour l’option Infobip** :
+- **Pour Infobip** :
   - `INFOBIP_API_KEY`, type **Secret** : la clé Infobip.
   - `INFOBIP_URL`, type **Text** : l’adresse du compte, `xxxxx.api.infobip.com`.
-  - `MON_NUMERO`, type **Secret** : ton numéro de portable.
-  - `SMS_EXPEDITEUR`, type **Text**, seulement si l’expéditeur prêté n’est pas `ServiceSMS`.
+  - `MON_NUMERO`, type **Secret** : ton numéro de portable, celui que tu as vérifié chez Infobip.
+  - `SMS_EXPEDITEUR`, type **Text** : l’expéditeur prêté par Infobip pendant l’essai (`ServiceSMS` si la variable manque).
 - `COMPTEUR`, liaison **KV namespace** vers `compteur-sms` : la mémoire du relais.
 - En option, un e-mail par **Bird** : `BIRD_API_KEY` (type **Secret**, droit « emails : write » seulement) et `DESTINATAIRE` (type **Text**, l’adresse de ton compte Bird). Bird remplace alors Web3Forms, qui reste en secours.
 
@@ -143,11 +144,17 @@ Pour vérifier : l’adresse du relais (`https://relais-portfolio.venixoff.worke
 
 **Pour tout couper** : supprime `INFOBIP_API_KEY` et `SMS_WEBHOOK` dans Cloudflare. **Si la clé fuit** : supprime-la chez Infobip et crées-en une autre. **Si le lien secret fuit** : dans MacroDroid, génère un nouvel identifiant d’appareil, puis remplace `SMS_WEBHOOK`.
 
-### Option : l’API Infobip
+### L’API Infobip, et l’essai dans Postman
 
 1. Crée le compte sur `https://www.infobip.com/signup` (possible avec un compte Google), vérifie ton numéro et choisis **SMS**. **Les 14 jours commencent ce jour-là.**
 2. Crée une clé API avec le seul droit d’envoyer des SMS (`sms:message:send`), et note l’adresse du compte (`xxxxx.api.infobip.com`).
 3. Dans l’exemple d’envoi de leur page d’accueil, regarde l’expéditeur prêté (`sender`), par exemple `ServiceSMS`.
+4. Essaie d’abord la requête seule, dans Postman :
+   - méthode **POST**, adresse `https://xxxxx.api.infobip.com/sms/3/messages` ;
+   - en-têtes `Authorization` = `App ` suivi de ta clé, et `Content-Type` = `application/json` ;
+   - corps JSON : `{"messages":[{"sender":"EXPEDITEUR","destinations":[{"to":"336…"}],"content":{"text":"Test depuis Postman"}}]}`.
+5. Dans la réponse, regarde `status.groupName` : `PENDING` = accepté (pas encore arrivé), `REJECTED` = refusé, avec la raison dans `description`. Une erreur 401 = clé fausse.
+6. Quand ça marche, colle les mêmes réglages dans Cloudflare : le relais envoie exactement la même requête.
 
 ## Comment marchent les animations (5 techniques)
 
