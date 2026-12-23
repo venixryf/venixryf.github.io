@@ -991,6 +991,7 @@ html:not(.js) .menu-btn { display: none; }
   transition: border-color .2s, color .2s;
 }
 .contact-links a:hover { border-color: var(--green); color: var(--green); }
+.contact-links .lien-cv { border-color: #b8ff5a80; color: var(--green); }
 
 .console {
   min-width: 0;
@@ -1072,6 +1073,28 @@ html:not(.js) .menu-btn { display: none; }
 .message-champ :user-invalid { border-color: var(--red); }
 
 .message-piege { display: none; }
+
+/* Le choix « e-mail ou SMS » : deux grandes cases, celle qui est choisie devient verte */
+.message-canal {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px;
+  min-width: 0; margin: 0; padding: 0; border: 0;
+}
+.message-canal legend { padding: 0; margin-bottom: 8px; font: 500 14px var(--f-mono); color: var(--purple); }
+.canal {
+  display: flex; align-items: flex-start; gap: 12px;
+  min-height: 48px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: #07060a; color: var(--muted);
+  font-size: 15px; line-height: 1.5; cursor: pointer;
+  transition: border-color .2s;
+}
+.canal b { display: block; color: var(--paper); }
+.canal input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--green); cursor: pointer; }
+.canal:hover { border-color: #ffffff4d; }
+.canal:has(input:checked) { border-color: var(--green); }
+.canal:has(input:focus-visible) { box-shadow: 0 0 0 3px #b8ff5a33; }
+.canal input:focus-visible { outline: none; }
+html:not(.js) .message-canal { display: none; }
 
 .message-pied { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .message-pied .btn:disabled { opacity: .6; cursor: progress; transform: none; box-shadow: none; }
@@ -1160,7 +1183,7 @@ html:not(.js) .menu-btn { display: none; }
   }
   /* Formulaire : nom et e-mail côte à côte, le reste sur toute la largeur */
   .message-form { grid-template-columns: 1fr 1fr; gap: 20px 24px; }
-  .message-head, .message-champ--large, .message-pied, .message-etat { grid-column: 1 / -1; }
+  .message-head, .message-champ--large, .message-canal, .message-pied, .message-etat { grid-column: 1 / -1; }
 }
 
 /* Le menu complet (6 liens) tient sur une ligne à partir de 1024 px ; avant, bouton « Menu » */

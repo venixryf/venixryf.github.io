@@ -12,6 +12,8 @@ desktop.ini
 # Documents personnels : ils n'ont rien à faire sur le site
 *.pdf
 *.docx
+# La seule exception : la version publique du CV (sans nom complet, ni téléphone, ni ville)
+!cv/CV_Lucas_R_DevOps.pdf
 
 # Brouillons : gardés sur ton PC, jamais publiés
 brouillons/

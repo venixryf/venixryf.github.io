@@ -25,12 +25,12 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 
   <!-- « ?v=… » : même numéro de version que dans la page française. -->
-  <link rel="stylesheet" href="../css/style.css?v=2026-12-23c">
+  <link rel="stylesheet" href="../css/style.css?v=2026-12-23d">
 
-  <script src="../js/arrivee.js?v=2026-12-23c"></script>
-  <script src="../js/main.js?v=2026-12-23c" defer></script>
-  <script src="../js/terminal.js?v=2026-12-23c" defer></script>
-  <script src="../js/formulaire.js?v=2026-12-23c" defer></script>
+  <script src="../js/arrivee.js?v=2026-12-23d"></script>
+  <script src="../js/main.js?v=2026-12-23d" defer></script>
+  <script src="../js/terminal.js?v=2026-12-23d" defer></script>
+  <script src="../js/formulaire.js?v=2026-12-23d" defer></script>
 </head>
 <body>
   <!-- ÉCRAN D’ARRIVÉE (voir la page française pour les explications) -->
@@ -86,6 +86,7 @@
           <div class="hero-actions">
             <a class="btn btn--green" href="#cable">Follow the signal <span aria-hidden="true">↓</span></a>
             <a class="btn btn--ghost" href="#console">Open the terminal <span aria-hidden="true">›_</span></a>
+            <a class="btn btn--ghost" href="../cv/CV_Lucas_R_DevOps.pdf" download>Download my CV <span aria-hidden="true">PDF, FR</span><span class="sr-only"> (PDF, in French)</span></a>
           </div>
           <ul class="hero-stats">
             <li><b>3 years</b> of infrastructure experience</li>
@@ -617,6 +618,7 @@ node1 : ok=4 <i class="modif">changed=1</i> failed=0</pre>
           <p class="contact-intro">I’m looking for a team where I can put my network and systems experience to good use, and keep growing towards DevOps.</p>
           <a class="mail" href="mailto:venixoff@gmail.com?subject=Internship%20-%20DevOps%20System%20Administrator">venixoff@gmail.com</a>
           <ul class="contact-links">
+            <li><a class="lien-cv" href="../cv/CV_Lucas_R_DevOps.pdf" download>Download my CV (in French) <span aria-hidden="true">↓</span><span class="sr-only"> (PDF)</span></a></li>
             <li><a href="https://www.linkedin.com/in/lucas-r-5a6667225/" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
             <li><a href="https://tryhackme.com/p/venixryf" target="_blank" rel="noopener">TryHackMe <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
           </ul>
@@ -650,7 +652,7 @@ node1 : ok=4 <i class="modif">changed=1</i> failed=0</pre>
           <form class="message-form" action="https://api.web3forms.com/submit" method="POST" data-formulaire data-relais="https://relais-portfolio.venixoff.workers.dev" aria-labelledby="titre-message">
             <div class="message-head">
               <h3 id="titre-message">Leave a message</h3>
-              <p>It goes straight to my inbox.</p>
+              <p>By email or by text message: your choice.</p>
             </div>
 
             <input type="hidden" name="access_key" value="99fc0394-0588-4c31-8e91-a54515f02153">
@@ -675,9 +677,16 @@ node1 : ok=4 <i class="modif">changed=1</i> failed=0</pre>
               <textarea id="message-texte" name="message" rows="6" required maxlength="5000" placeholder="Hi Lucas, …"></textarea>
             </p>
 
+            <!-- LE CHOIX : e-mail ou SMS. Sans JavaScript il est caché : le message part par e-mail. -->
+            <fieldset class="message-canal">
+              <legend>Send by</legend>
+              <label class="canal"><input type="radio" name="canal" value="email" checked><span><b>Email</b> To my inbox.</span></label>
+              <label class="canal"><input type="radio" name="canal" value="sms"><span><b>Text message</b> To my phone, with the full text by email.</span></label>
+            </fieldset>
+
             <div class="message-pied">
               <button class="btn btn--green" type="submit">Send message <span aria-hidden="true">↵</span></button>
-              <p class="message-note">Sent via Web3Forms, with an SMS alert to my phone. Your details are only used to reply to you.</p>
+              <p class="message-note">Emails are sent via Web3Forms, text messages via MacroDroid. Your details are only used to reply to you.</p>
             </div>
             <p class="message-etat" role="status" aria-live="polite" data-formulaire-etat></p>
           </form>

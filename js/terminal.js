@@ -28,6 +28,8 @@
   const MAIL = 'venixoff@gmail.com';
   const LINKEDIN = 'https://www.linkedin.com/in/lucas-r-5a6667225/';
   const TRYHACKME = 'https://tryhackme.com/p/venixryf';
+  // Le même PDF pour les deux pages ; la page anglaise est rangée dans un sous-dossier.
+  const CV = (document.documentElement.lang === 'en' ? '../' : '') + 'cv/CV_Lucas_R_DevOps.pdf';
   const historique = [];
   let position = 0;
 
@@ -44,6 +46,7 @@
         '  labs       mes travaux pratiques Linux et Ansible',
         '  projets    ce que j’aime faire',
         '  stage      ce que je cherche',
+        '  cv         télécharger mon CV (PDF)',
         '  contact    m’écrire',
         '  clear      effacer l’écran',
       ],
@@ -96,6 +99,7 @@
         '  22/06 → 15/07/2027',
         'Système, réseau, virtualisation, cloud, CI/CD, sécurité. Île-de-France.',
       ],
+      cv: () => ['Mon CV, en PDF (2 pages) :', { texte: '↓ télécharger le CV', lien: CV, telecharger: true }],
       contact: () => [
         'Le plus simple : un e-mail.',
         { texte: MAIL, lien: 'mailto:' + MAIL },
@@ -124,6 +128,7 @@
         '  labs         my Linux and Ansible labs',
         '  interests    what I love doing',
         '  internship   what I’m looking for',
+        '  cv           download my CV (PDF, in French)',
         '  contact      get in touch',
         '  clear        clear the screen',
       ],
@@ -176,6 +181,7 @@
         '  22 Jun → 15 Jul 2027',
         'Systems, networking, virtualisation, cloud, CI/CD, security. Paris region.',
       ],
+      cv: () => ['My CV, as a PDF (2 pages, in French):', { texte: '↓ download the CV', lien: CV, telecharger: true }],
       contact: () => [
         'The easiest way: an email.',
         { texte: MAIL, lien: 'mailto:' + MAIL },
@@ -202,14 +208,14 @@
       help: 'aide', '?': 'aide', stack: 'outils', skills: 'outils', tools: 'outils',
       career: 'parcours', internship: 'stage', interests: 'projets', projects: 'projets',
       couches: 'osi', layers: 'osi', tp: 'labs', lab: 'labs', ansible: 'labs', ssh: 'labs',
-      mail: 'contact', email: 'contact',
+      resume: 'cv', mail: 'contact', email: 'contact',
       linkedin: 'contact', tryhackme: 'contact', cls: 'clear',
     },
     en: {
       aide: 'help', '?': 'help', stack: 'tools', skills: 'tools', outils: 'tools',
       parcours: 'career', experience: 'career', stage: 'internship', projets: 'interests',
       projects: 'labs', hobbies: 'interests', couches: 'osi', layers: 'osi',
-      tp: 'labs', lab: 'labs', ansible: 'labs', ssh: 'labs',
+      tp: 'labs', lab: 'labs', ansible: 'labs', ssh: 'labs', resume: 'cv',
       mail: 'contact', email: 'contact', linkedin: 'contact', tryhackme: 'contact', cls: 'clear',
     },
   };
@@ -231,6 +237,7 @@
       const a = document.createElement('a');
       a.href = contenu.lien;
       a.textContent = contenu.texte;
+      if (contenu.telecharger) a.download = '';
       if (contenu.lien.startsWith('https://')) { a.target = '_blank'; a.rel = 'noopener'; }
       p.append(a);
     }

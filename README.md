@@ -38,7 +38,8 @@ Portfolio/
 ├── js/arrivee.js    décide s’il faut jouer l’ÉCRAN D’ARRIVÉE (lu avant l’affichage)
 ├── js/main.js       les animations liées au DÉFILEMENT + la démo WAF
 ├── js/terminal.js   le MINI-TERMINAL de la section Contact
-├── js/formulaire.js le FORMULAIRE « Laisser un message » (SMS par le relais, e-mail par Web3Forms)
+├── js/formulaire.js le FORMULAIRE « Laisser un message » (au choix : e-mail par Web3Forms, ou SMS par le relais)
+├── cv/              la version PUBLIQUE du CV en PDF, celle que les visiteurs téléchargent
 ├── relais-bird/     le RELAIS (SMS, et Bird en option) : ce code tourne chez Cloudflare, pas dans la page
 └── assets/          (vide pour l’instant) images, polices…
 ```
@@ -56,7 +57,7 @@ Chaque fichier commence par un sommaire, et chaque partie est commentée.
   ```js
   hoh: () => ['Ambassadeur de HOH, un festival de hard techno.'],
   ```
-  Commandes actuelles : `aide`, `whoami`, `parcours`, `osi`, `outils`, `labs`, `projets`, `stage`, `contact`, `clear`, et quelques surprises (`ping`, `sudo`, `ls`, `exit`). En anglais : `help`, `career`, `tools`, `interests`, `internship`… Chaque page comprend aussi les commandes de l’autre langue.
+  Commandes actuelles : `aide`, `whoami`, `parcours`, `osi`, `outils`, `labs`, `projets`, `stage`, `cv`, `contact`, `clear`, et quelques surprises (`ping`, `sudo`, `ls`, `exit`). En anglais : `help`, `career`, `tools`, `interests`, `internship`… Chaque page comprend aussi les commandes de l’autre langue.
 - **Modifier une couche OSI** : dans `index.html`, cherche `name="osi"`. Chaque couche est un bloc `<details>` :
   ```html
   <details class="osi-layer" name="osi" style="--n:3">
@@ -69,7 +70,11 @@ Chaque fichier commence par un sommaire, et chaque partie est commentée.
   - Ne mets que des résultats réels, et précise si le travail a été fait en binôme.
   - Pas de capture d’écran brute : elles montrent des noms de compte et des adresses. On recopie seulement les lignes utiles.
 - **Changer un lien** (LinkedIn, TryHackMe) : dans `index.html` (section Contact) **et** en haut de `js/terminal.js` (`LINKEDIN`, `TRYHACKME`).
-- **Le formulaire de contact** : il passe par **Web3Forms**, un service gratuit qui envoie chaque message par e-mail (pas de serveur à gérer).
+- **Mettre le CV à jour** : le fichier en ligne est `cv/CV_Lucas_R_DevOps.pdf`, une version **sans nom complet, ni téléphone, ni ville**.
+  1. Modifie `brouillons/CV_Lucas_R_DevOps.docx` (cette copie reste sur ton PC).
+  2. Exporte-la en PDF **sous le même nom**, dans le dossier `cv/`. Les boutons des deux pages marchent alors sans rien changer.
+  3. Relis le PDF avant l’envoi : une fois en ligne, tout le monde peut le lire. N’y mets jamais l’original.
+- **Le formulaire de contact** : le visiteur choisit **e-mail** ou **SMS** (voir la partie suivante). L’e-mail passe par **Web3Forms**, un service gratuit qui envoie chaque message par e-mail (pas de serveur à gérer).
   - **La clé** : elle est dans `index.html` (cherche `access_key`). Pour en changer, remplace sa valeur par la nouvelle clé reçue sur web3forms.com. Elle est publique par conception : elle permet seulement de t’envoyer des e-mails.
   - **Les messages arrivent** à l’adresse que tu as donnée à Web3Forms. L’objet de l’e-mail est « Portfolio : » suivi de l’objet tapé par le visiteur. Clique sur « Répondre » : ta réponse part directement vers le visiteur.
   - **Sans JavaScript**, le formulaire marche aussi : le visiteur voit alors la page de confirmation de Web3Forms.
@@ -77,14 +82,19 @@ Chaque fichier commence par un sommaire, et chaque partie est commentée.
 
 ## Recevoir un SMS quand quelqu’un écrit
 
-Gratuit, sans abonnement : c’est **ton téléphone Android** qui envoie le SMS à ton propre numéro, avec ton forfait (SMS illimités).
-
 ```
-visiteur → formulaire ─┬→ relais (Cloudflare) → MacroDroid (ton téléphone) → un SMS
-                       └→ Web3Forms → le message complet, par e-mail
+choix « E-mail » → Web3Forms → le message complet, par e-mail
+
+choix « SMS » ─┬→ relais (Cloudflare) → MacroDroid (ton téléphone) → un SMS
+               └→ Web3Forms → le message complet, par e-mail
 ```
 
-Pourquoi un relais ? Tout le code du site est public. Le lien qui réveille ton téléphone est **secret** : le relais le garde caché.
+Le choix « E-mail » n’utilise aucun SMS. Avec le choix « SMS », le texte complet part **aussi** par e-mail, car un SMS est coupé à 160 caractères. Si le SMS ne peut pas partir, l’e-mail part quand même et le visiteur en est informé.
+
+- **MacroDroid**, la solution choisie : c’est ton téléphone Android qui envoie le SMS à ton propre numéro, avec ton forfait (SMS illimités). Il doit avoir Internet (4G ou Wi-Fi) pour être réveillé.
+- **L’API Infobip**, en option (pas utilisée) : un opérateur sur Internet, donc le SMS arrive même sans données mobiles. Essai gratuit limité à 15 SMS et 14 jours. Si tu la règles un jour, le relais l’essaie en premier et garde MacroDroid en secours. Pense alors à changer « SMS via MacroDroid » sous le bouton du formulaire, dans les deux pages.
+
+Pourquoi un relais ? Tout le code du site est public. La clé de l’API, ton numéro et le lien qui réveille ton téléphone sont **secrets** : le relais les garde cachés.
 
 ### Les verrous contre l’envoi en boucle
 
@@ -92,7 +102,7 @@ Pourquoi un relais ? Tout le code du site est public. Le lien qui réveille ton 
 |---|---|---|
 | 5 SMS par jour, 2 minutes entre deux | relais (`SMS_PAR_JOUR`, `SMS_PAUSE`) | au-delà, plus de SMS jusqu’au lendemain |
 | 5 SMS par jour | ton téléphone (variable `compteur`) | tient même si quelqu’un trouve le lien secret |
-| Numéro écrit dans l’appli | ton téléphone | personne ne peut choisir un autre destinataire |
+| Numéro fixe | relais (`MON_NUMERO`) et appli | personne ne peut choisir un autre destinataire |
 | 160 caractères simples | relais | un message = un seul SMS |
 | Compteur en panne = pas de SMS | relais | la protection passe avant l’envoi |
 
@@ -101,7 +111,7 @@ Quand la limite est atteinte, rien n’est perdu : le message complet arrive tou
 ### 1. Sur le téléphone : MacroDroid (Play Store, version gratuite)
 
 **Macro « SMS portfolio »**
-- **Déclencheur** : Webhook (URL), identifiant `portfolio`. Active « Enregistrer le corps dans une variable texte » : nouvelle variable **locale** `texte`.
+- **Déclencheur** : Webhook (URL), identifiant `portefolio` (avec un « e », comme dans ton appli). Active « Enregistrer le corps dans une variable texte » : nouvelle variable **locale** `texte`.
 - **Actions**, dans cet ordre :
   1. Définir une variable : `compteur` (nouvelle, **globale**, type entier), valeur **+ 1** ;
   2. Envoyer un SMS : ton numéro, message `{lv=texte}`.
@@ -115,18 +125,29 @@ Ne mets **jamais** de déclencheur « SMS reçu » : c’est ce qui créerait un
 
 ### 2. Dans Cloudflare (Worker `relais-portfolio` → Settings)
 
-- `SMS_WEBHOOK`, type **Secret** : le lien donné par MacroDroid (`https://trigger.macrodroid.com/…/portfolio`). Ne le colle nulle part ailleurs.
+- `SMS_WEBHOOK`, type **Secret** : le lien donné par MacroDroid (`https://trigger.macrodroid.com/…/portefolio`). Ne le colle nulle part ailleurs.
+- **Seulement pour l’option Infobip** :
+  - `INFOBIP_API_KEY`, type **Secret** : la clé Infobip.
+  - `INFOBIP_URL`, type **Text** : l’adresse du compte, `xxxxx.api.infobip.com`.
+  - `MON_NUMERO`, type **Secret** : ton numéro de portable.
+  - `SMS_EXPEDITEUR`, type **Text**, seulement si l’expéditeur prêté n’est pas `ServiceSMS`.
 - `COMPTEUR`, liaison **KV namespace** vers `compteur-sms` : la mémoire du relais.
 - En option, un e-mail par **Bird** : `BIRD_API_KEY` (type **Secret**, droit « emails : write » seulement) et `DESTINATAIRE` (type **Text**, l’adresse de ton compte Bird). Bird remplace alors Web3Forms, qui reste en secours.
 
-Pour vérifier : l’adresse du relais (`https://relais-portfolio.venixoff.workers.dev`) doit afficher `"sms":true`.
+Pour vérifier : l’adresse du relais (`https://relais-portfolio.venixoff.workers.dev`) doit afficher `"sms":true`, avec `"api":true` (Infobip) ou `"telephone":true` (MacroDroid).
 
 ### 3. Le lien avec le site (déjà fait), dans `index.html` **et** `en/index.html`
 
 - l’adresse du relais dans la balise du formulaire : `data-relais="https://…workers.dev"` ;
 - la même adresse dans la protection CSP, après `connect-src 'self'`.
 
-**Pour tout couper d’un geste** : désactive la macro « SMS portfolio » dans MacroDroid. **Si le lien secret fuit** : dans MacroDroid, génère un nouvel identifiant d’appareil, puis remplace `SMS_WEBHOOK`.
+**Pour tout couper** : supprime `INFOBIP_API_KEY` et `SMS_WEBHOOK` dans Cloudflare. **Si la clé fuit** : supprime-la chez Infobip et crées-en une autre. **Si le lien secret fuit** : dans MacroDroid, génère un nouvel identifiant d’appareil, puis remplace `SMS_WEBHOOK`.
+
+### Option : l’API Infobip
+
+1. Crée le compte sur `https://www.infobip.com/signup` (possible avec un compte Google), vérifie ton numéro et choisis **SMS**. **Les 14 jours commencent ce jour-là.**
+2. Crée une clé API avec le seul droit d’envoyer des SMS (`sms:message:send`), et note l’adresse du compte (`xxxxx.api.infobip.com`).
+3. Dans l’exemple d’envoi de leur page d’accueil, regarde l’expéditeur prêté (`sender`), par exemple `ServiceSMS`.
 
 ## Comment marchent les animations (5 techniques)
 
@@ -159,7 +180,7 @@ Aucune bibliothèque externe : le site pèse environ 100 Ko, plus les polices.
 - **Liste des invités (CSP)** : en haut de `index.html`, la balise `Content-Security-Policy` dit au navigateur quelles sources sont autorisées : les fichiers du site et les polices Google. Tout le code est rangé dans des fichiers (`js/`), aucun n’est écrit directement dans la page : si un jour du code étranger s’y glissait, le navigateur refuserait de l’exécuter.
 - **Liens externes** : ils s’ouvrent dans un nouvel onglet avec `rel="noopener"`, pour que le site visité ne puisse pas agir sur le tien.
 - **Formulaire** : la protection CSP autorise l’envoi vers `api.web3forms.com` et le relais, **et nulle part ailleurs** (`connect-src` pour l’envoi en coulisses, `form-action` pour l’envoi classique). Le relais refuse les autres sites, revérifie chaque champ et limite les SMS (voir « Les verrous »). Une case invisible (`botcheck`) piège les robots. Les réponses s’affichent avec `textContent`, comme dans le mini-terminal.
-- **`.gitignore`** : la liste des fichiers que Git n’envoie jamais en ligne (fichiers Windows, PDF, documents Word, `brouillons/`, `vieux SITE LR/`).
+- **`.gitignore`** : la liste des fichiers que Git n’envoie jamais en ligne (fichiers Windows, PDF, documents Word, `brouillons/`, `vieux SITE LR/`). Une seule exception : la version publique du CV.
 - **Pas de serveur, pas de base de données, pas de mot de passe** : il n’y a rien à pirater côté site. Ce qu’il faut protéger, c’est ton **compte GitHub** (mot de passe unique + double authentification).
 
 ## À compléter
@@ -196,7 +217,7 @@ Le dossier est suivi par **Git** : chaque version enregistrée (un « commit »)
 - `git commit -m "Ce que j’ai changé"` : enregistre une version ;
 - `git push` : envoie sur GitHub, qui remet le site à jour tout seul.
 
-Attention : ce qui a été envoyé une fois reste dans l’historique, même supprimé ensuite. Ne mets jamais de document personnel dans ce dossier (le `.gitignore` bloque déjà les PDF et les fichiers Word).
+Attention : ce qui a été envoyé une fois reste dans l’historique, même supprimé ensuite. Ne mets jamais de document personnel dans ce dossier (le `.gitignore` bloque déjà les fichiers Word et les PDF, sauf la version publique du CV).
 
 ## Prochaines étapes possibles
 

@@ -1,26 +1,35 @@
 /* ==========================================================
-   worker.js : le RELAIS entre le portfolio, mon téléphone et Bird
+   worker.js : le RELAIS entre le portfolio et mon téléphone
    ----------------------------------------------------------
    Pourquoi un relais ? Tout le code du site est public : un lien ou
    une clé SECRÈTE écrits dans la page seraient volés. Ce petit
    programme tourne donc ailleurs (chez Cloudflare, gratuitement)
    et garde les secrets cachés.
 
-     visiteur → formulaire → CE RELAIS ─┬→ mon téléphone → un SMS
+     visiteur → formulaire → CE RELAIS ─┬→ API Infobip → un SMS
+                                        │   (secours : MacroDroid)
                                         └→ Bird → un e-mail (facultatif)
 
-   Le SMS : le relais prévient l’appli MacroDroid de mon téléphone
-   Android, et c’est le téléphone qui envoie le SMS, avec mon forfait.
-   Mon numéro n’est écrit QUE dans le téléphone, jamais ici.
+   Le SMS part par l’API d’Infobip, un opérateur sur Internet : je le
+   reçois par le réseau mobile normal, même sans données mobiles.
+   Si l’API refuse ou tombe en panne, le relais prévient l’appli
+   MacroDroid de mon téléphone Android, qui envoie le SMS elle-même
+   (là, le téléphone doit avoir Internet).
+   Mon numéro est un réglage secret : il n’est jamais écrit ici.
 
    Ce fichier ne contient AUCUN secret. Les réglages se font dans
    Cloudflare (Settings) :
-   - SMS_WEBHOOK    (Secret)          : le lien « webhook » donné par MacroDroid ;
-   - COMPTEUR       (KV namespace)    : la mémoire qui compte les SMS du jour ;
+   - COMPTEUR        (KV namespace)   : la mémoire qui compte les SMS du jour ;
+   - INFOBIP_API_KEY (Secret)         : la clé Infobip, droit « sms:message:send » seulement ;
+   - INFOBIP_URL     (Text)           : l’adresse du compte, du type xxxxx.api.infobip.com ;
+   - MON_NUMERO      (Secret)         : le numéro qui reçoit les SMS ;
+   - SMS_EXPEDITEUR  (Text, facultatif)  : l’expéditeur prêté par Infobip (« ServiceSMS » sinon) ;
+   - SMS_WEBHOOK     (Secret, facultatif) : le lien « webhook » de MacroDroid, pour le secours ;
    - BIRD_API_KEY   (Secret, facultatif) : la clé Bird, droit « emails: write » seulement ;
    - DESTINATAIRE   (Text, facultatif)   : l’adresse du compte Bird.
 
-   Documentation : https://bird.com/docs (POST /v1/email/messages)
+   Documentation : https://www.infobip.com/docs/sms (POST /sms/3/messages)
+                   https://bird.com/docs (POST /v1/email/messages)
                    https://wiki.macrodroid.com (Trigger: Webhook)
    ========================================================== */
 
@@ -57,6 +66,12 @@ async function placePourUnSms(compteur) {
   return true;
 }
 
+// Met le numéro au format international : « 06 12… » ou « +33 6 12… » → « 33612… ».
+function numeroInternational(texte) {
+  const chiffres = texte.replace(/\(0\)/, '').replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '33');
+  return /^[1-9]\d{9,14}$/.test(chiffres) ? chiffres : '';
+}
+
 // Garde seulement les caractères « simples » des SMS. Un seul emoji ou « ê »
 // ferait passer la limite de 160 à 70 caractères, donc plusieurs SMS.
 // Les accolades sont retirées aussi : MacroDroid s’en sert pour ses commandes.
@@ -74,11 +89,18 @@ export default {
   async fetch(request, env) {
     const cle = (env.BIRD_API_KEY || '').trim();
     const destinataire = (env.DESTINATAIRE || '').trim();
+    const cleSms = (env.INFOBIP_API_KEY || '').trim();
+    const adresseSms = (env.INFOBIP_URL || '').trim().replace(/^https:\/\//i, '').replace(/\/+$/, '');
+    const numero = numeroInternational(env.MON_NUMERO || '');
+    const expediteurSms = (env.SMS_EXPEDITEUR || 'ServiceSMS').trim();
     const lienSms = (env.SMS_WEBHOOK || '').trim();
 
     const emailPret = Boolean(cle && destinataire);
-    // Le lien doit être celui de MacroDroid. Sans compteur, pas de SMS : la protection d’abord.
-    const smsPret = /^https:\/\/trigger\.macrodroid\.com\/[^/\s?#]+\/[^/\s?#]+$/.test(lienSms) && Boolean(env.COMPTEUR);
+    // La clé ne part que vers Infobip, et le lien doit être celui de MacroDroid.
+    const apiPrete = Boolean(cleSms && numero) && /^(?:[a-z0-9-]+\.)+infobip\.com$/i.test(adresseSms);
+    const telephonePret = /^https:\/\/trigger\.macrodroid\.com\/[^/\s?#]+\/[^/\s?#]+$/.test(lienSms);
+    // Sans compteur, pas de SMS : la protection d’abord.
+    const smsPret = Boolean(env.COMPTEUR) && (apiPrete || telephonePret);
 
     const entetes = {
       'Content-Type': 'application/json; charset=utf-8',
@@ -89,7 +111,7 @@ export default {
 
     // Ouvrir l’adresse du relais dans un navigateur : dit seulement ce qui est prêt.
     if (request.method === 'GET') {
-      return repondre(200, { service: 'relais du portfolio', sms: smsPret, email: emailPret });
+      return repondre(200, { service: 'relais du portfolio', sms: smsPret, api: apiPrete, telephone: telephonePret, email: emailPret });
     }
 
     // Tout ce qui ne vient pas du portfolio est refusé.
@@ -146,22 +168,57 @@ export default {
     if (sms || courriel) return repondre(200, { success: true, sms, email: courriel });
     return repondre(502, { success: false, sms, email: courriel, message: 'Rien n’est parti (panne, ou limite de SMS atteinte).' });
 
-    // Le SMS : on prévient le téléphone. Le texte complet, lui, arrive par e-mail.
+    // Le SMS : un résumé. Le texte complet, lui, arrive par e-mail.
+    // D’abord l’API ; si elle refuse ou ne répond pas, le téléphone prend le relais.
     async function envoyerSms() {
       try {
         if (!(await placePourUnSms(env.COMPTEUR))) return false;
-        const debut = `Portfolio - ${nom.slice(0, 30)} (${email.slice(0, 50)}) : `;
+      } catch (erreur) {
+        console.error('Compteur illisible, pas de SMS :', erreur && erreur.name);
+        return false;
+      }
+      const debut = `Portfolio - ${nom.slice(0, 30)} (${email.slice(0, 50)}) : `;
+      const texte = texteSimple(debut + message).slice(0, SMS_LONGUEUR);
+      return (apiPrete && (await smsParApi(texte))) || (telephonePret && (await smsParTelephone(texte))) || false;
+    }
+
+    // Infobip envoie le SMS par le réseau des opérateurs, toujours vers MON numéro.
+    async function smsParApi(texte) {
+      try {
+        const reponse = await fetch(`https://${adresseSms}/sms/3/messages`, {
+          method: 'POST',
+          headers: { Authorization: `App ${cleSms}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            messages: [{ sender: expediteurSms, destinations: [{ to: numero }], content: { text: texte } }],
+          }),
+          redirect: 'manual',
+          signal: AbortSignal.timeout(8000),
+        });
+        // Infobip peut répondre « 200 » et refuser quand même : on lit l’état du message.
+        const corps = await reponse.json().catch(() => null);
+        const etat = corps && corps.messages && corps.messages[0] && corps.messages[0].status;
+        if (reponse.ok && etat && (etat.groupName === 'PENDING' || etat.groupName === 'DELIVERED')) return true;
+        console.error('Infobip a refusé :', reponse.status, (etat && etat.name) || ''); // jamais la clé ni le numéro
+      } catch (erreur) {
+        console.error('Infobip injoignable :', erreur && erreur.name);
+      }
+      return false;
+    }
+
+    // Le secours : on prévient mon téléphone, et c’est lui qui envoie le SMS.
+    async function smsParTelephone(texte) {
+      try {
         const reponse = await fetch(lienSms, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-          body: texteSimple(debut + message).slice(0, SMS_LONGUEUR),
+          body: texte,
           redirect: 'manual',
           signal: AbortSignal.timeout(8000),
         });
         if (reponse.ok) return true;
         console.error('MacroDroid a refusé :', reponse.status);
       } catch (erreur) {
-        console.error('SMS impossible :', erreur && erreur.name); // jamais le lien, il est secret
+        console.error('MacroDroid injoignable :', erreur && erreur.name); // jamais le lien, il est secret
       }
       return false;
     }

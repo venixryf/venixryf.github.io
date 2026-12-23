@@ -1,13 +1,16 @@
 /* ==========================================================
    formulaire.js : le formulaire « Laisser un message » (Contact)
    ----------------------------------------------------------
-   Deux étapes, dans cet ordre :
-   1. LE RELAIS (relais-bird/worker.js), si son adresse est écrite dans
-      la page : <form data-relais="https://…workers.dev">. Il me prévient
-      par SMS (5 par jour au maximum) et, s’il est réglé pour, par un
-      e-mail Bird. Il garde les secrets, la page ne les voit jamais.
-   2. WEB3FORMS, sauf si Bird a déjà envoyé l’e-mail. Le SMS est coupé à
-      160 caractères : le message complet doit toujours arriver par e-mail.
+   Le visiteur choisit : E-MAIL ou SMS (les deux cases « canal »).
+
+   - E-MAIL : le message part par Web3Forms, et c’est tout.
+     Aucun SMS n’est utilisé.
+   - SMS : le message passe d’abord par LE RELAIS (relais-bird/worker.js),
+     dont l’adresse est écrite dans la page : <form data-relais="…">.
+     Il garde les secrets et envoie 5 SMS par jour au maximum.
+     Un SMS est coupé à 160 caractères : le texte complet part donc
+     AUSSI par e-mail. Et si le SMS ne part pas (limite atteinte, panne),
+     l’e-mail prend la suite, et le visiteur en est informé.
 
    Sans JavaScript, le formulaire marche quand même : le navigateur
    l’envoie tout seul (action="https://api.web3forms.com/submit"),
@@ -49,6 +52,9 @@
       pasRelie: '[ ERREUR ] Formulaire pas encore relié à Web3Forms. En attendant :',
       envoi: '[ .. ] Envoi en cours…',
       ok: '[ OK ] Message envoyé. Merci, je vous réponds au plus vite.',
+      okSms: '[ OK ] SMS envoyé, texte complet par e-mail. Merci, je vous réponds au plus vite.',
+      sansSms: '[ OK ] Le SMS n’est pas disponible pour le moment : message envoyé par e-mail. Merci, je vous réponds au plus vite.',
+      sansMail: '[ OK ] SMS envoyé, mais il est coupé à 160 caractères et la copie par e-mail n’est pas partie. Pour un long message :',
       erreur: '[ ERREUR ] Le message n’est pas parti. Vous pouvez m’écrire directement :',
     },
     en: {
@@ -56,6 +62,9 @@
       pasRelie: '[ ERROR ] This form is not connected to Web3Forms yet. In the meantime:',
       envoi: '[ .. ] Sending…',
       ok: '[ OK ] Message sent. Thank you, I’ll get back to you soon.',
+      okSms: '[ OK ] Text message sent, full text sent by email. Thank you, I’ll get back to you soon.',
+      sansSms: '[ OK ] Text messages are not available right now, so it was sent by email. Thank you, I’ll get back to you soon.',
+      sansMail: '[ OK ] Text message sent, but it is cut at 160 characters and the email copy failed. For a long message:',
       erreur: '[ ERROR ] The message was not sent. You can email me directly:',
     },
   }[LANGUE];
@@ -91,15 +100,16 @@
     return null;
   }
 
-  // Étape 1 : le relais. On n’envoie que les champs utiles.
-  // Répond true seulement si l’E-MAIL est parti : un SMS seul ne suffit pas.
+  // Le SMS, par le relais. On n’envoie que les champs utiles.
+  // Dit ce qui est vraiment parti : { sms, email } (l’e-mail : seulement si Bird est réglé).
   async function parRelais(d) {
+    if (!RELAIS) return { sms: false, email: false };
     const { name, email, objet, message, botcheck } = d;
     const resultat = await envoyer('Relais', RELAIS, { name, email, objet, message, botcheck, langue: LANGUE }, 12000);
-    return Boolean(resultat && resultat.email);
+    return { sms: Boolean(resultat && resultat.sms), email: Boolean(resultat && resultat.email) };
   }
 
-  // Étape 2 : Web3Forms.
+  // L’e-mail, par Web3Forms.
   const parWeb3Forms = (d) => envoyer('Web3Forms', formulaire.action, d);
 
   formulaire.addEventListener('submit', async (e) => {
@@ -108,6 +118,8 @@
     e.preventDefault();
 
     const donnees = Object.fromEntries(new FormData(formulaire));
+    const veutSms = donnees.canal === 'sms';
+    delete donnees.canal; // sert seulement ici, inutile dans l’e-mail
 
     // Garde-fou : la clé n’a pas encore été collée dans la page.
     if (!donnees.access_key || donnees.access_key.startsWith('A_REMPLACER')) {
@@ -122,11 +134,14 @@
     bouton.disabled = true; // évite d’envoyer deux fois le même message
     afficher('envoi', TEXTES.envoi);
 
-    const envoye = (RELAIS && await parRelais(donnees)) || await parWeb3Forms(donnees);
+    const relais = veutSms ? await parRelais(donnees) : { sms: false, email: false };
+    const mail = relais.email || Boolean(await parWeb3Forms(donnees));
 
-    if (envoye) {
-      afficher('ok', TEXTES.ok);
+    if (mail) {
+      afficher('ok', !veutSms ? TEXTES.ok : relais.sms ? TEXTES.okSms : TEXTES.sansSms);
       formulaire.reset();
+    } else if (relais.sms) {
+      afficher('ok', TEXTES.sansMail, true); // le texte est gardé, pour pouvoir le copier
     } else {
       afficher('erreur', TEXTES.erreur, true); // le texte du visiteur est gardé
     }

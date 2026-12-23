@@ -27,14 +27,14 @@
        et le JavaScript en mémoire (le cache) : quand tu modifies l’un de ces fichiers,
        change ce numéro partout (par exemple la date du jour), sinon les visiteurs
        récents garderaient l’ancienne version. -->
-  <link rel="stylesheet" href="css/style.css?v=2026-12-23c">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-23d">
 
   <!-- Lu avant l’affichage : prévient le CSS que JavaScript fonctionne,
        et décide s’il faut jouer l’écran d’arrivée. -->
-  <script src="js/arrivee.js?v=2026-12-23c"></script>
-  <script src="js/main.js?v=2026-12-23c" defer></script>
-  <script src="js/terminal.js?v=2026-12-23c" defer></script>
-  <script src="js/formulaire.js?v=2026-12-23c" defer></script>
+  <script src="js/arrivee.js?v=2026-12-23d"></script>
+  <script src="js/main.js?v=2026-12-23d" defer></script>
+  <script src="js/terminal.js?v=2026-12-23d" defer></script>
+  <script src="js/formulaire.js?v=2026-12-23d" defer></script>
 </head>
 <body>
   <!-- ============================================================
@@ -102,6 +102,7 @@
           <div class="hero-actions">
             <a class="btn btn--green" href="#cable">Suivre le signal <span aria-hidden="true">↓</span></a>
             <a class="btn btn--ghost" href="#console">Ouvrir le terminal <span aria-hidden="true">›_</span></a>
+            <a class="btn btn--ghost" href="cv/CV_Lucas_R_DevOps.pdf" download>Télécharger mon CV <span aria-hidden="true">PDF</span><span class="sr-only"> (PDF)</span></a>
           </div>
           <ul class="hero-stats">
             <li><b>3 ans</b> d’expérience en infrastructure</li>
@@ -678,6 +679,7 @@ node1 : ok=4 <i class="modif">changed=1</i> failed=0</pre>
           <p class="contact-intro">Je cherche une équipe où mettre à profit mon expérience réseau et systèmes, et continuer à progresser vers le DevOps.</p>
           <a class="mail" href="mailto:venixoff@gmail.com?subject=Stage%20Administrateur%20Syst%C3%A8me%20DevOps">venixoff@gmail.com</a>
           <ul class="contact-links">
+            <li><a class="lien-cv" href="cv/CV_Lucas_R_DevOps.pdf" download>Télécharger mon CV <span aria-hidden="true">↓</span><span class="sr-only"> (PDF)</span></a></li>
             <li><a href="https://www.linkedin.com/in/lucas-r-5a6667225/" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span><span class="sr-only"> (s’ouvre dans un nouvel onglet)</span></a></li>
             <li><a href="https://tryhackme.com/p/venixryf" target="_blank" rel="noopener">TryHackMe <span aria-hidden="true">↗</span><span class="sr-only"> (s’ouvre dans un nouvel onglet)</span></a></li>
           </ul>
@@ -712,7 +714,7 @@ node1 : ok=4 <i class="modif">changed=1</i> failed=0</pre>
           <form class="message-form" action="https://api.web3forms.com/submit" method="POST" data-formulaire data-relais="https://relais-portfolio.venixoff.workers.dev" aria-labelledby="titre-message">
             <div class="message-head">
               <h3 id="titre-message">Laisser un message</h3>
-              <p>Il m’arrive directement par e-mail.</p>
+              <p>Par e-mail ou par SMS, c’est vous qui choisissez.</p>
             </div>
 
             <!-- Réglages Web3Forms (invisibles). La clé est publique par conception :
@@ -740,9 +742,16 @@ node1 : ok=4 <i class="modif">changed=1</i> failed=0</pre>
               <textarea id="message-texte" name="message" rows="6" required maxlength="5000" placeholder="Bonjour Lucas, …"></textarea>
             </p>
 
+            <!-- LE CHOIX : e-mail ou SMS. Sans JavaScript il est caché : le message part par e-mail. -->
+            <fieldset class="message-canal">
+              <legend>Envoyer par</legend>
+              <label class="canal"><input type="radio" name="canal" value="email" checked><span><b>E-mail</b> Dans ma boîte de réception.</span></label>
+              <label class="canal"><input type="radio" name="canal" value="sms"><span><b>SMS</b> Sur mon téléphone, avec le texte complet par e-mail.</span></label>
+            </fieldset>
+
             <div class="message-pied">
               <button class="btn btn--green" type="submit">Envoyer le message <span aria-hidden="true">↵</span></button>
-              <p class="message-note">Envoi via Web3Forms, avec une alerte SMS sur mon téléphone. Vos coordonnées servent uniquement à vous répondre.</p>
+              <p class="message-note">E-mails envoyés via Web3Forms, SMS via MacroDroid. Vos coordonnées servent uniquement à vous répondre.</p>
             </div>
             <p class="message-etat" role="status" aria-live="polite" data-formulaire-etat></p>
           </form>
