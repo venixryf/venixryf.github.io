@@ -240,13 +240,16 @@
   if (observateurOk) {
     const liens = [...document.querySelectorAll('.nav a')];
     const sections = liens.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    // On retient toutes les sections au milieu de l’écran : à la limite entre deux,
+    // il y en a deux à la fois, et le menu doit se recaler quand l’une d’elles sort.
+    const auMilieu = new Set();
     const obsMenu = new IntersectionObserver((entrees) => {
-      entrees.forEach((e) => {
-        if (!e.isIntersecting) return;
-        liens.forEach((a) => {
-          if (a.getAttribute('href') === '#' + e.target.id) a.setAttribute('aria-current', 'true');
-          else a.removeAttribute('aria-current');
-        });
+      entrees.forEach((e) => (e.isIntersecting ? auMilieu.add(e.target) : auMilieu.delete(e.target)));
+      const active = sections.filter((s) => auMilieu.has(s)).pop();
+      if (!active) return;
+      liens.forEach((a) => {
+        if (a.getAttribute('href') === '#' + active.id) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
     sections.forEach((s) => obsMenu.observe(s));
