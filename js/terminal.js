@@ -41,6 +41,7 @@
         '  parcours   du câble au terminal, étape par étape',
         '  osi        mon parcours, couche par couche',
         '  outils     ma boîte à outils',
+        '  labs       mes travaux pratiques Linux et Ansible',
         '  projets    ce que j’aime faire',
         '  stage      ce que je cherche',
         '  contact    m’écrire',
@@ -78,6 +79,12 @@
         'Matériel   postes de travail · câblage RJ45 · brassage · suivi de lots',
         'DevOps     Docker · Kubernetes · Ansible · CI/CD · cloud (en formation)',
       ],
+      labs: () => [
+        '1  SSH et SCP         administrer un serveur Linux à distance (en binôme)',
+        '2  Ansible            deux serveurs web + pare-feu, configurés en code',
+        '3  Ansible + Jinja2   un seul playbook, un rôle par serveur',
+        { texte: '→ voir les labs et leurs preuves', lien: '#labs' },
+      ],
       projets: () => [
         'Création de contenu (informatique & IA), ambassadeur de HOH.',
         { texte: '→ voir « Ce que j’aime »', lien: '#projets' },
@@ -103,7 +110,7 @@
         { texte: '→ répondre au ping', lien: 'mailto:' + MAIL },
       ],
       sudo: () => ['Permission refusée. Les droits root, ça se gagne : 490 heures de stage d’abord.'],
-      ls: () => ['cable/  terminal/  projets/  outils/  suite/  contact/'],
+      ls: () => ['cable/  terminal/  outils/  labs/  projets/  suite/  contact/'],
       exit: () => ['Avant de partir : « contact » pour m’écrire.'],
     },
 
@@ -114,6 +121,7 @@
         '  career       from cable to terminal, step by step',
         '  osi          my career, layer by layer',
         '  tools        my toolbox',
+        '  labs         my Linux and Ansible labs',
         '  interests    what I love doing',
         '  internship   what I’m looking for',
         '  contact      get in touch',
@@ -151,6 +159,12 @@
         'Hardware   workstations · RJ45 cabling · rack patching · batch tracking',
         'DevOps     Docker · Kubernetes · Ansible · CI/CD · cloud (in training)',
       ],
+      labs: () => [
+        '1  SSH and SCP        administering a Linux server remotely (in a pair)',
+        '2  Ansible            two web servers + firewall, configured as code',
+        '3  Ansible + Jinja2   one playbook, one role per server',
+        { texte: '→ see the labs and their results', lien: '#labs' },
+      ],
       interests: () => [
         'Content creation (IT & AI), HOH ambassador.',
         { texte: '→ see “What I love”', lien: '#projets' },
@@ -176,7 +190,7 @@
         { texte: '→ reply to the ping', lien: 'mailto:' + MAIL },
       ],
       sudo: () => ['Permission denied. Root access has to be earned: 490 hours of internship first.'],
-      ls: () => ['cable/  terminal/  interests/  tools/  next/  contact/'],
+      ls: () => ['cable/  terminal/  tools/  labs/  interests/  next/  contact/'],
       exit: () => ['Before you go: type “contact” to get in touch.'],
     },
   };
@@ -187,13 +201,15 @@
     fr: {
       help: 'aide', '?': 'aide', stack: 'outils', skills: 'outils', tools: 'outils',
       career: 'parcours', internship: 'stage', interests: 'projets', projects: 'projets',
-      couches: 'osi', layers: 'osi', mail: 'contact', email: 'contact',
+      couches: 'osi', layers: 'osi', tp: 'labs', lab: 'labs', ansible: 'labs', ssh: 'labs',
+      mail: 'contact', email: 'contact',
       linkedin: 'contact', tryhackme: 'contact', cls: 'clear',
     },
     en: {
       aide: 'help', '?': 'help', stack: 'tools', skills: 'tools', outils: 'tools',
       parcours: 'career', experience: 'career', stage: 'internship', projets: 'interests',
-      projects: 'interests', hobbies: 'interests', couches: 'osi', layers: 'osi',
+      projects: 'labs', hobbies: 'interests', couches: 'osi', layers: 'osi',
+      tp: 'labs', lab: 'labs', ansible: 'labs', ssh: 'labs',
       mail: 'contact', email: 'contact', linkedin: 'contact', tryhackme: 'contact', cls: 'clear',
     },
   };

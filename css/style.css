@@ -14,7 +14,7 @@
     7. Acte 1 : le câble (baie de brassage, plan)
     8. Le branchement
     9. Acte 2 : le terminal (fenêtres, démo WAF…)
-   10. Ce que j’aime
+   10. Labs, puis « Ce que j’aime »
    11. Boîte à outils (modèle OSI + compétences)
    12. La suite (stage)
    13. Contact et mini-terminal
@@ -716,7 +716,46 @@ html:not(.js) .menu-btn { display: none; }
 .next a { color: var(--green); }
 
 
-/* 10. CE QUE J’AIME ------------------------------------------ */
+/* 10. LABS ET CE QUE J’AIME ----------------------------------- */
+/* Un lab = une fenêtre : le texte d’un côté, la preuve de l’autre */
+.act--labs .act-head h2 em { color: var(--green); }
+.labs { display: grid; gap: 28px; }
+.lab-corps { display: grid; gap: 28px; }
+.lab-texte, .lab-preuve { min-width: 0; }
+.lab h3 { margin-bottom: 12px; font-size: clamp(22px, 2.6vw, 28px); }
+.lab-but { color: var(--muted); }
+.lab-faits { display: grid; gap: 10px; margin-top: 18px; }
+.lab-faits li { position: relative; padding-left: 22px; }
+.lab-faits li::before { content: "›"; position: absolute; left: 0; color: var(--green); font-family: var(--f-mono); }
+.lab-retenu { margin-top: 20px; color: var(--muted); }
+.lab-retenu b {
+  display: block; margin-bottom: 4px;
+  font: 500 13px var(--f-mono); color: var(--purple);
+}
+
+/* La preuve : une vraie sortie de terminal (extraits) */
+.lab-preuve {
+  align-self: start;
+  padding: 18px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--panel);
+}
+.lab-legende { margin-bottom: 14px; font-size: .95rem; color: var(--paper); }
+.lab-preuve pre {
+  margin: 0;
+  font: 13.5px/1.7 var(--f-mono); color: var(--muted);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.lab-preuve pre b { font-weight: 500; color: var(--purple); }
+.lab-preuve pre span { white-space: nowrap; } /* une option de commande ne se coupe pas en deux */
+.lab-preuve i { font-style: normal; }
+.lab-preuve .oui { color: var(--green); }
+.lab-preuve .non { color: var(--red); }
+.lab-preuve .modif { color: var(--amber); }
+.lab-ports { margin-top: 0; font-size: 14px; }
+.lab-note { margin-top: 14px; font-size: .95rem; color: var(--muted); }
+
+/* Ce que j’aime */
 .love-grid { display: grid; gap: 24px; align-items: start; }
 /* Une seule fenêtre (projets en brouillon) : largeur de lecture confortable */
 .love-grid > :only-child { max-width: 760px; }
@@ -1124,7 +1163,8 @@ html:not(.js) .menu-btn { display: none; }
   .message-head, .message-champ--large, .message-pied, .message-etat { grid-column: 1 / -1; }
 }
 
-@media (min-width: 900px) {
+/* Le menu complet (6 liens) tient sur une ligne à partir de 1024 px ; avant, bouton « Menu » */
+@media (min-width: 1024px) {
   .menu-btn { display: none; }
   .nav {
     position: static;
@@ -1143,6 +1183,7 @@ html:not(.js) .menu-btn { display: none; }
   .step { grid-template-columns: 1.05fr .95fr; align-items: center; gap: 56px; }
   .step--solo { grid-template-columns: minmax(0, 900px); }
   .love-grid:has(> :nth-child(2)) { grid-template-columns: 1.25fr .75fr; }
+  .lab-corps { grid-template-columns: 1.1fr .9fr; gap: 48px; }
   .suite-grid { grid-template-columns: 1.2fr .8fr; gap: 48px; }
   .contact-grid { grid-template-columns: 1fr 1fr; gap: 64px; }
 }

@@ -25,12 +25,12 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 
   <!-- « ?v=… » : même numéro de version que dans la page française. -->
-  <link rel="stylesheet" href="../css/style.css?v=2026-12-22b">
+  <link rel="stylesheet" href="../css/style.css?v=2026-12-23">
 
-  <script src="../js/arrivee.js?v=2026-12-22b"></script>
-  <script src="../js/main.js?v=2026-12-22b" defer></script>
-  <script src="../js/terminal.js?v=2026-12-22b" defer></script>
-  <script src="../js/formulaire.js?v=2026-12-22b" defer></script>
+  <script src="../js/arrivee.js?v=2026-12-23"></script>
+  <script src="../js/main.js?v=2026-12-23" defer></script>
+  <script src="../js/terminal.js?v=2026-12-23" defer></script>
+  <script src="../js/formulaire.js?v=2026-12-23" defer></script>
 </head>
 <body>
   <!-- ÉCRAN D’ARRIVÉE (voir la page française pour les explications) -->
@@ -63,8 +63,9 @@
       <a href="#cable"><span>01</span>The cable</a>
       <a href="#terminal"><span>02</span>The terminal</a>
       <a href="#outils"><span>03</span>Toolbox</a>
-      <a href="#projets"><span>04</span>What I love</a>
-      <a href="#suite"><span>05</span>What’s next</a>
+      <a href="#labs"><span>04</span>Labs</a>
+      <a href="#projets"><span>05</span>What I love</a>
+      <a href="#suite"><span>06</span>What’s next</a>
     </nav>
     <a class="lang-switch" href="../" hreflang="fr" lang="fr" data-langue>FR<span class="sr-only"> – version française</span></a>
     <a class="nav-contact" href="#contact">Contact</a>
@@ -428,6 +429,7 @@
           <div class="stack-group stack-group--learning" data-reveal>
             <h3>DevOps · in training</h3>
             <ul><li>Docker</li><li>Kubernetes</li><li>Ansible</li><li>CI/CD</li><li>Cloud</li></ul>
+            <p class="stack-link"><a href="#labs">See my Linux and Ansible labs <span aria-hidden="true">↓</span></a></p>
           </div>
         </div>
         <div class="extras" data-reveal>
@@ -438,11 +440,116 @@
       </div>
     </section>
 
+    <!-- LABS : les travaux pratiques de la formation (même structure que la page française) -->
+    <section class="act act--labs" id="labs" aria-labelledby="titre-labs">
+      <div class="wrap">
+        <header class="act-head" data-reveal>
+          <p class="kicker"><b>04</b> Training labs</p>
+          <h2 id="titre-labs">By hand first, <em>then as code.</em></h2>
+          <p class="act-intro">Three hands-on labs from my DevOps System Administrator training, completed in December 2026 on Linux virtual machines.</p>
+        </header>
+
+        <div class="labs">
+          <!-- Lab 1 : SSH et SCP -->
+          <article class="window lab" data-reveal>
+            <div class="window-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>~/labs/ssh-scp</span><span class="window-date">in a pair</span></div>
+            <div class="window-body lab-corps">
+              <div class="lab-texte">
+                <h3>Administering a Linux server remotely</h3>
+                <p class="lab-but">Set up, secure and back up an Ubuntu server using SSH only. I ran the admin workstation, my lab partner ran the server.</p>
+                <ul class="lab-faits">
+                  <li>Login with an ed25519 key protected by a passphrase, instead of the password.</li>
+                  <li>File transfers with SCP, then SHA-256 checksums compared on both sides.</li>
+                  <li>SSH access locked down: no root login, a list of allowed users, three attempts at most.</li>
+                  <li>Server archive copied back to my workstation, then restored.</li>
+                </ul>
+                <p class="lab-retenu"><b>What I learned</b> A backup is worth nothing until you have restored it. Ours revealed a missing folder, caused by a permissions issue.</p>
+                <ul class="tags" aria-label="Tools used"><li>Ubuntu</li><li>SSH</li><li>SCP</li><li>Bash</li></ul>
+              </div>
+              <div class="lab-preuve">
+                <p class="lab-legende">The server rejects an account that is not on the list.</p>
+<pre><b>$</b> sudo sshd -T
+permitrootlogin <i class="non">no</i>
+maxauthtries 3
+allowusers <i class="oui">tech1</i>
+allowusers <i class="oui">tech2</i>
+
+<b>#</b> server log, test with the “invite” account
+User invite <i class="non">not allowed</i> because not listed in AllowUsers</pre>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lab 2 : Ansible -->
+          <article class="window lab" data-reveal>
+            <div class="window-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>~/labs/ansible</span><span class="window-date">individual</span></div>
+            <div class="window-body lab-corps">
+              <div class="lab-texte">
+                <h3>Configuring two web servers with Ansible</h3>
+                <p class="lab-but">From a Kali control machine, bring two Ubuntu servers to the same state without setting them up one by one.</p>
+                <ul class="lab-faits">
+                  <li>Apache, the web page, the VirtualHost and a user account deployed by playbooks.</li>
+                  <li>Apache reloaded only when its configuration has changed (handler).</li>
+                  <li>UFW firewall written as code too: HTTP for everyone, SSH only from the control machine.</li>
+                </ul>
+                <p class="lab-retenu"><b>What I learned</b> Task order matters: I allow SSH before turning the firewall on, otherwise Ansible locks itself out of the servers.</p>
+                <ul class="tags" aria-label="Tools used"><li>Ansible</li><li>YAML</li><li>Apache</li><li>UFW</li><li>Nmap</li></ul>
+              </div>
+              <div class="lab-preuve">
+                <p class="lab-legende" id="legende-nmap">Nmap scan of both servers, before and after the firewall.</p>
+                <table class="skills-table lab-ports" aria-labelledby="legende-nmap">
+                  <thead><tr><th scope="col">PORT</th><th scope="col">BEFORE</th><th scope="col">AFTER</th></tr></thead>
+                  <tbody>
+                    <tr><td>22 SSH</td><td>open</td><td><i class="oui">open</i></td></tr>
+                    <tr><td>80 HTTP</td><td>open</td><td><i class="oui">open</i></td></tr>
+                    <tr><td>443 HTTPS</td><td>closed</td><td><i class="non">filtered</i></td></tr>
+                    <tr><td>3306 MySQL</td><td>closed</td><td><i class="non">filtered</i></td></tr>
+                  </tbody>
+                </table>
+                <p class="lab-note">“filtered”: the firewall no longer even answers. The website itself is still reachable.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lab 3 : Ansible + Jinja2 -->
+          <article class="window lab" data-reveal>
+            <div class="window-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>~/labs/ansible-jinja2</span><span class="window-date">individual</span></div>
+            <div class="window-body lab-corps">
+              <div class="lab-texte">
+                <h3>One playbook, one role per server</h3>
+                <p class="lab-but">Give each server its own services without writing a playbook for each one.</p>
+                <ul class="lab-faits">
+                  <li>Per-machine variables: Apache and MariaDB on the first, Nginx and Redis on the second.</li>
+                  <li>A configuration sheet generated on each server from a Jinja2 template.</li>
+                  <li>Every service tested remotely: web response, SQL query, Redis ping.</li>
+                  <li>One more service added later by changing a single line of variables.</li>
+                </ul>
+                <p class="lab-retenu"><b>What I learned</b> You describe the state you want, not the steps. Run it again and Ansible only fixes what has moved.</p>
+                <ul class="tags" aria-label="Tools used"><li>Ansible</li><li>Jinja2</li><li>Nginx</li><li>MariaDB</li><li>Redis</li></ul>
+              </div>
+              <div class="lab-preuve">
+                <p class="lab-legende">I stop Apache on purpose: the playbook restarts it and leaves everything else alone.</p>
+<pre><b>$</b> ansible-playbook deploy.yml
+node1 : ok=4 <i class="oui">changed=0</i> failed=0
+node2 : ok=4 <i class="oui">changed=0</i> failed=0
+
+<b>$</b> sudo systemctl stop apache2
+
+<b>$</b> ansible-playbook deploy.yml <span>--limit node1</span>
+<i class="modif">changed: [node1] =&gt; apache2</i>
+node1 : ok=4 <i class="modif">changed=1</i> failed=0</pre>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- ACTE 3 : CE QUE J’AIME -->
     <section class="act act--love" id="projets" aria-labelledby="titre-projets">
       <div class="wrap">
         <header class="act-head" data-reveal>
-          <p class="kicker"><b>04</b> Outside work</p>
+          <p class="kicker"><b>05</b> Outside work</p>
           <h2 id="titre-projets">What I love <em>doing.</em></h2>
           <p class="act-intro">What I share, and what I’m passionate about.</p>
         </header>
@@ -474,7 +581,7 @@
     <section class="act act--suite" id="suite" aria-labelledby="titre-suite">
       <div class="wrap">
         <header class="act-head" data-reveal>
-          <p class="kicker"><b>05</b> Next step</p>
+          <p class="kicker"><b>06</b> Next step</p>
           <h2 id="titre-suite">I’m looking for an internship <em>to move into production.</em></h2>
         </header>
         <div class="suite-grid">

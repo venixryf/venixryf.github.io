@@ -27,14 +27,14 @@
        et le JavaScript en mémoire (le cache) : quand tu modifies l’un de ces fichiers,
        change ce numéro partout (par exemple la date du jour), sinon les visiteurs
        récents garderaient l’ancienne version. -->
-  <link rel="stylesheet" href="css/style.css?v=2026-12-22b">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-23">
 
   <!-- Lu avant l’affichage : prévient le CSS que JavaScript fonctionne,
        et décide s’il faut jouer l’écran d’arrivée. -->
-  <script src="js/arrivee.js?v=2026-12-22b"></script>
-  <script src="js/main.js?v=2026-12-22b" defer></script>
-  <script src="js/terminal.js?v=2026-12-22b" defer></script>
-  <script src="js/formulaire.js?v=2026-12-22b" defer></script>
+  <script src="js/arrivee.js?v=2026-12-23"></script>
+  <script src="js/main.js?v=2026-12-23" defer></script>
+  <script src="js/terminal.js?v=2026-12-23" defer></script>
+  <script src="js/formulaire.js?v=2026-12-23" defer></script>
 </head>
 <body>
   <!-- ============================================================
@@ -75,8 +75,9 @@
       <a href="#cable"><span>01</span>Le câble</a>
       <a href="#terminal"><span>02</span>Le terminal</a>
       <a href="#outils"><span>03</span>Outils</a>
-      <a href="#projets"><span>04</span>Ce que j’aime</a>
-      <a href="#suite"><span>05</span>La suite</a>
+      <a href="#labs"><span>04</span>Labs</a>
+      <a href="#projets"><span>05</span>Ce que j’aime</a>
+      <a href="#suite"><span>06</span>La suite</a>
     </nav>
     <!-- Bouton de langue : mène à la version anglaise (en/index.html).
          js/main.js y ajoute la section affichée, pour arriver au même endroit. -->
@@ -474,12 +475,123 @@
           <div class="stack-group stack-group--learning" data-reveal>
             <h3>DevOps · en formation</h3>
             <ul><li>Docker</li><li>Kubernetes</li><li>Ansible</li><li>CI/CD</li><li>Cloud</li></ul>
+            <p class="stack-link"><a href="#labs">Voir mes labs Linux et Ansible <span aria-hidden="true">↓</span></a></p>
           </div>
         </div>
         <div class="extras" data-reveal>
           <p><span>Certification</span> Hacking &amp; Sécurité&nbsp;: Avancé (HSA), Sysdream, 2024</p>
           <p><span>Langues</span> Français (langue maternelle), anglais B1</p>
           <p><span>Qualités</span> Rigueur, organisation, engagement, sens du service, esprit d’équipe</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LABS : les travaux pratiques de la formation
+         Chaque lab = une fenêtre : l’objectif, ce que j’ai fait,
+         ce que j’en retiens, et la PREUVE (vraie sortie du terminal).
+         Pour en ajouter un : copie un bloc <article class="window lab">.
+         ============================================================ -->
+    <section class="act act--labs" id="labs" aria-labelledby="titre-labs">
+      <div class="wrap">
+        <header class="act-head" data-reveal>
+          <p class="kicker"><b>04</b> Labs de formation</p>
+          <h2 id="titre-labs">D’abord à la main, <em>puis en code.</em></h2>
+          <p class="act-intro">Trois travaux pratiques de ma formation Administrateur Système DevOps, réalisés en décembre 2026 sur des machines virtuelles Linux.</p>
+        </header>
+
+        <div class="labs">
+          <!-- Lab 1 : SSH et SCP -->
+          <article class="window lab" data-reveal>
+            <div class="window-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>~/labs/ssh-scp</span><span class="window-date">en binôme</span></div>
+            <div class="window-body lab-corps">
+              <div class="lab-texte">
+                <h3>Administrer un serveur Linux à distance</h3>
+                <p class="lab-but">Préparer, sécuriser et sauvegarder un serveur Ubuntu uniquement par SSH. Je tenais le poste d’administration, mon binôme le serveur.</p>
+                <ul class="lab-faits">
+                  <li>Connexion par clé ed25519 protégée par une phrase secrète, à la place du mot de passe.</li>
+                  <li>Transferts avec SCP, puis comparaison des empreintes SHA-256 des deux côtés.</li>
+                  <li>Accès SSH verrouillé&nbsp;: root interdit, liste d’utilisateurs autorisés, trois essais maximum.</li>
+                  <li>Archive du serveur rapatriée sur mon poste, puis restaurée.</li>
+                </ul>
+                <p class="lab-retenu"><b>Ce que j’en retiens</b> Une sauvegarde ne vaut rien tant qu’on ne l’a pas restaurée. La nôtre a révélé un dossier manquant, à cause d’un problème de droits.</p>
+                <ul class="tags" aria-label="Outils utilisés"><li>Ubuntu</li><li>SSH</li><li>SCP</li><li>Bash</li></ul>
+              </div>
+              <div class="lab-preuve">
+                <p class="lab-legende">Le serveur refuse un compte qui n’est pas sur la liste.</p>
+<pre><b>$</b> sudo sshd -T
+permitrootlogin <i class="non">no</i>
+maxauthtries 3
+allowusers <i class="oui">tech1</i>
+allowusers <i class="oui">tech2</i>
+
+<b>#</b> journal du serveur, test avec « invite »
+User invite <i class="non">not allowed</i> because not listed in AllowUsers</pre>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lab 2 : Ansible -->
+          <article class="window lab" data-reveal>
+            <div class="window-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>~/labs/ansible</span><span class="window-date">individuel</span></div>
+            <div class="window-body lab-corps">
+              <div class="lab-texte">
+                <h3>Configurer deux serveurs web avec Ansible</h3>
+                <p class="lab-but">Depuis une machine de contrôle Kali, mettre deux serveurs Ubuntu dans le même état, sans les régler un par un.</p>
+                <ul class="lab-faits">
+                  <li>Apache, la page du site, le VirtualHost et un compte utilisateur déployés par des playbooks.</li>
+                  <li>Apache rechargé seulement quand sa configuration a changé (handler).</li>
+                  <li>Pare-feu UFW écrit en code lui aussi&nbsp;: HTTP pour tous, SSH réservé à la machine de contrôle.</li>
+                </ul>
+                <p class="lab-retenu"><b>Ce que j’en retiens</b> L’ordre des tâches compte&nbsp;: j’autorise SSH avant d’activer le pare-feu, sinon Ansible se coupe lui-même l’accès aux serveurs.</p>
+                <ul class="tags" aria-label="Outils utilisés"><li>Ansible</li><li>YAML</li><li>Apache</li><li>UFW</li><li>Nmap</li></ul>
+              </div>
+              <div class="lab-preuve">
+                <p class="lab-legende" id="legende-nmap">Le scan Nmap des deux serveurs, avant et après le pare-feu.</p>
+                <table class="skills-table lab-ports" aria-labelledby="legende-nmap">
+                  <thead><tr><th scope="col">PORT</th><th scope="col">AVANT</th><th scope="col">APRÈS</th></tr></thead>
+                  <tbody>
+                    <tr><td>22 SSH</td><td>open</td><td><i class="oui">open</i></td></tr>
+                    <tr><td>80 HTTP</td><td>open</td><td><i class="oui">open</i></td></tr>
+                    <tr><td>443 HTTPS</td><td>closed</td><td><i class="non">filtered</i></td></tr>
+                    <tr><td>3306 MySQL</td><td>closed</td><td><i class="non">filtered</i></td></tr>
+                  </tbody>
+                </table>
+                <p class="lab-note">«&nbsp;filtered&nbsp;»&nbsp;: le pare-feu ne répond même plus. Et le site, lui, reste accessible.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lab 3 : Ansible + Jinja2 -->
+          <article class="window lab" data-reveal>
+            <div class="window-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>~/labs/ansible-jinja2</span><span class="window-date">individuel</span></div>
+            <div class="window-body lab-corps">
+              <div class="lab-texte">
+                <h3>Un seul playbook, un rôle par serveur</h3>
+                <p class="lab-but">Donner à chaque serveur ses propres services, sans écrire un playbook pour chacun.</p>
+                <ul class="lab-faits">
+                  <li>Des variables par machine&nbsp;: Apache et MariaDB sur la première, Nginx et Redis sur la seconde.</li>
+                  <li>Une fiche de configuration générée sur chaque serveur à partir d’un modèle Jinja2.</li>
+                  <li>Chaque service testé à distance&nbsp;: réponse web, requête SQL, ping Redis.</li>
+                  <li>Un service ajouté ensuite en modifiant une seule ligne de variables.</li>
+                </ul>
+                <p class="lab-retenu"><b>Ce que j’en retiens</b> On décrit l’état voulu, pas les étapes. Relancé, Ansible ne corrige que ce qui a bougé.</p>
+                <ul class="tags" aria-label="Outils utilisés"><li>Ansible</li><li>Jinja2</li><li>Nginx</li><li>MariaDB</li><li>Redis</li></ul>
+              </div>
+              <div class="lab-preuve">
+                <p class="lab-legende">J’arrête Apache exprès&nbsp;: le playbook le relance, et ne touche à rien d’autre.</p>
+<pre><b>$</b> ansible-playbook deploy.yml
+node1 : ok=4 <i class="oui">changed=0</i> failed=0
+node2 : ok=4 <i class="oui">changed=0</i> failed=0
+
+<b>$</b> sudo systemctl stop apache2
+
+<b>$</b> ansible-playbook deploy.yml <span>--limit node1</span>
+<i class="modif">changed: [node1] =&gt; apache2</i>
+node1 : ok=4 <i class="modif">changed=1</i> failed=0</pre>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -492,7 +604,7 @@
     <section class="act act--love" id="projets" aria-labelledby="titre-projets">
       <div class="wrap">
         <header class="act-head" data-reveal>
-          <p class="kicker"><b>04</b> En dehors du travail</p>
+          <p class="kicker"><b>05</b> En dehors du travail</p>
           <h2 id="titre-projets">Ce que j’aime <em>faire.</em></h2>
           <p class="act-intro">Ce que je partage, et ce qui me fait vibrer.</p>
         </header>
@@ -527,7 +639,7 @@
     <section class="act act--suite" id="suite" aria-labelledby="titre-suite">
       <div class="wrap">
         <header class="act-head" data-reveal>
-          <p class="kicker"><b>05</b> Prochaine étape</p>
+          <p class="kicker"><b>06</b> Prochaine étape</p>
           <h2 id="titre-suite">Je cherche un stage <em>pour passer en production.</em></h2>
         </header>
         <div class="suite-grid">

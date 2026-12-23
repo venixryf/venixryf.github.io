@@ -1,9 +1,12 @@
 /* ==========================================================
    formulaire.js : le formulaire « Laisser un message » (Contact)
    ----------------------------------------------------------
-   Le message part chez Web3Forms, un service gratuit qui me
-   l’envoie par e-mail. Aucun serveur à gérer : parfait pour un
-   site statique hébergé sur GitHub Pages.
+   Deux chemins possibles, dans cet ordre :
+   1. BIRD, par le relais (relais-bird/worker.js), si son adresse est
+      écrite dans la page : <form data-relais="https://…workers.dev">.
+      Le relais garde la clé secrète de Bird, la page ne la voit jamais.
+   2. WEB3FORMS, si le relais n’est pas configuré ou ne répond pas.
+      Le visiteur ne voit pas la différence : son message arrive.
 
    Sans JavaScript, le formulaire marche quand même : le navigateur
    l’envoie tout seul (action="https://api.web3forms.com/submit"),
@@ -18,7 +21,7 @@
      seulement de m’envoyer des e-mails, rien d’autre ;
    - la case « botcheck » est un piège à robots, invisible pour les humains ;
    - la protection CSP de la page (en haut de index.html) n’autorise
-     l’envoi que vers api.web3forms.com ;
+     l’envoi que vers api.web3forms.com et, une fois branché, le relais ;
    - les réponses sont écrites avec textContent, jamais innerHTML.
 
    Deux langues : le même fichier sert aux deux pages. Il lit la
@@ -35,6 +38,8 @@
   const bouton = formulaire.querySelector('button[type="submit"]');
   const etat = formulaire.querySelector('[data-formulaire-etat]');
   const MAIL = 'venixoff@gmail.com';
+  const RELAIS = formulaire.dataset.relais || ''; // adresse du relais Bird (vide = pas branché)
+  const LANGUE = document.documentElement.lang === 'en' ? 'en' : 'fr';
 
   // Les textes affichés sous le bouton, dans les deux langues.
   const TEXTES = {
@@ -52,7 +57,7 @@
       ok: '[ OK ] Message sent. Thank you, I’ll get back to you soon.',
       erreur: '[ ERROR ] The message was not sent. You can email me directly:',
     },
-  }[document.documentElement.lang === 'en' ? 'en' : 'fr'];
+  }[LANGUE];
 
   // Affiche une ligne d’état : « envoi », « ok » ou « erreur » (la couleur vient du CSS).
   function afficher(type, texte, avecMail) {
@@ -65,6 +70,34 @@
       etat.append(' ', lien);
     }
   }
+
+  // Envoie les données en JSON. Répond true si le service a accepté le message.
+  // En cas de refus ou de panne : false, avec le détail dans la console.
+  async function envoyer(service, adresse, donnees, delaiMax) {
+    try {
+      const reponse = await fetch(adresse, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(donnees),
+        signal: delaiMax && AbortSignal.timeout ? AbortSignal.timeout(delaiMax) : undefined,
+      });
+      const resultat = await reponse.json().catch(() => ({}));
+      if (reponse.ok && resultat.success) return true;
+      console.warn(service + ' :', resultat.message || (resultat.body && resultat.body.message) || reponse.status);
+    } catch (erreur) {
+      console.warn(service + ' :', erreur); // pas de réseau, ou envoi bloqué par le navigateur
+    }
+    return false;
+  }
+
+  // Chemin 1 : Bird, par le relais. On n’envoie que les champs utiles.
+  function parBird(d) {
+    const { name, email, objet, message, botcheck } = d;
+    return envoyer('Relais Bird', RELAIS, { name, email, objet, message, botcheck, langue: LANGUE }, 12000);
+  }
+
+  // Chemin 2 : Web3Forms.
+  const parWeb3Forms = (d) => envoyer('Web3Forms', formulaire.action, d);
 
   formulaire.addEventListener('submit', async (e) => {
     // Le navigateur a déjà vérifié les champs obligatoires et l’e-mail
@@ -86,28 +119,14 @@
     bouton.disabled = true; // évite d’envoyer deux fois le même message
     afficher('envoi', TEXTES.envoi);
 
-    try {
-      const reponse = await fetch(formulaire.action, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(donnees),
-      });
-      const resultat = await reponse.json().catch(() => ({}));
+    const envoye = (RELAIS && await parBird(donnees)) || await parWeb3Forms(donnees);
 
-      if (reponse.ok && resultat.success) {
-        afficher('ok', TEXTES.ok);
-        formulaire.reset();
-      } else {
-        // Web3Forms a refusé (clé invalide, trop d’envois…) : le détail est dans la console.
-        console.warn('Web3Forms :', resultat.message || (resultat.body && resultat.body.message) || reponse.status);
-        afficher('erreur', TEXTES.erreur, true);
-      }
-    } catch (erreur) {
-      // Pas de réseau, ou envoi bloqué par le navigateur.
-      console.warn('Web3Forms :', erreur);
-      afficher('erreur', TEXTES.erreur, true);
-    } finally {
-      bouton.disabled = false;
+    if (envoye) {
+      afficher('ok', TEXTES.ok);
+      formulaire.reset();
+    } else {
+      afficher('erreur', TEXTES.erreur, true); // le texte du visiteur est gardé
     }
+    bouton.disabled = false;
   });
 })();

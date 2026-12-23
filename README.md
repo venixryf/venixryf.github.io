@@ -20,8 +20,9 @@ La page raconte le parcours comme un signal qui voyage :
 | Le branchement | Le tournant de 2022 | La prise avance avec le défilement, se branche, le terminal démarre |
 | Acte 2 · Le terminal | UBIKA, ALP, SJT Formation (couches OSI 3 → 7) | Chaque étape est une fenêtre de terminal ; démo WAF interactive |
 | 03 Outils | Le modèle OSI couche par couche, puis les compétences du CV | Les couches s’empilent, un signal remonte de la couche 1 à la 7 |
-| 04 Ce que j’aime | Contenu, HOH, curiosités (projets perso en brouillon) | Égaliseur |
-| 05 La suite | Le stage de 490 h | Frise des 3 périodes |
+| 04 Labs | Trois TP de formation : SSH/SCP (en binôme), Ansible, Ansible + Jinja2 | Une fenêtre par lab, avec une vraie sortie de terminal comme preuve |
+| 05 Ce que j’aime | Contenu, HOH, curiosités (projets perso en brouillon) | Égaliseur |
+| 06 La suite | Le stage de 490 h | Frise des 3 périodes |
 | Contact | E-mail, LinkedIn, TryHackMe, mini-terminal + formulaire « Laisser un message » | Le visiteur tape des commandes, ou écrit un message qui m’arrive par e-mail |
 
 Tout le contenu vient de ton dernier CV (23/11/2026, rangé dans ton dossier école).
@@ -37,7 +38,8 @@ Portfolio/
 ├── js/arrivee.js    décide s’il faut jouer l’ÉCRAN D’ARRIVÉE (lu avant l’affichage)
 ├── js/main.js       les animations liées au DÉFILEMENT + la démo WAF
 ├── js/terminal.js   le MINI-TERMINAL de la section Contact
-├── js/formulaire.js le FORMULAIRE « Laisser un message » (envoi via Web3Forms)
+├── js/formulaire.js le FORMULAIRE « Laisser un message » (Bird si branché, sinon Web3Forms)
+├── relais-bird/     le RELAIS vers Bird : ce code tourne chez Cloudflare, pas dans la page
 └── assets/          (vide pour l’instant) images, polices…
 ```
 
@@ -54,7 +56,7 @@ Chaque fichier commence par un sommaire, et chaque partie est commentée.
   ```js
   hoh: () => ['Ambassadeur de HOH, un festival de hard techno.'],
   ```
-  Commandes actuelles : `aide`, `whoami`, `parcours`, `osi`, `outils`, `projets`, `stage`, `contact`, `clear`, et quelques surprises (`ping`, `sudo`, `ls`, `exit`). En anglais : `help`, `career`, `tools`, `interests`, `internship`… Chaque page comprend aussi les commandes de l’autre langue.
+  Commandes actuelles : `aide`, `whoami`, `parcours`, `osi`, `outils`, `labs`, `projets`, `stage`, `contact`, `clear`, et quelques surprises (`ping`, `sudo`, `ls`, `exit`). En anglais : `help`, `career`, `tools`, `interests`, `internship`… Chaque page comprend aussi les commandes de l’autre langue.
 - **Modifier une couche OSI** : dans `index.html`, cherche `name="osi"`. Chaque couche est un bloc `<details>` :
   ```html
   <details class="osi-layer" name="osi" style="--n:3">
@@ -63,12 +65,37 @@ Chaque fichier commence par un sommaire, et chaque partie est commentée.
   </details>
   ```
   `--n` est le numéro de la couche : il choisit la couleur (violet pour la couche 1, le câble ; vert pour la 7, le terminal) et l’ordre de l’animation.
+- **Ajouter un lab** : dans `index.html`, cherche `class="window lab"`, copie un bloc `<article>` entier et change les textes. Fais pareil dans `en/index.html`, puis ajoute une ligne à la commande `labs` dans `js/terminal.js`.
+  - Ne mets que des résultats réels, et précise si le travail a été fait en binôme.
+  - Pas de capture d’écran brute : elles montrent des noms de compte et des adresses. On recopie seulement les lignes utiles.
 - **Changer un lien** (LinkedIn, TryHackMe) : dans `index.html` (section Contact) **et** en haut de `js/terminal.js` (`LINKEDIN`, `TRYHACKME`).
 - **Le formulaire de contact** : il passe par **Web3Forms**, un service gratuit qui envoie chaque message par e-mail (pas de serveur à gérer).
   - **La clé** : elle est dans `index.html` (cherche `access_key`). Pour en changer, remplace sa valeur par la nouvelle clé reçue sur web3forms.com. Elle est publique par conception : elle permet seulement de t’envoyer des e-mails.
   - **Les messages arrivent** à l’adresse que tu as donnée à Web3Forms. L’objet de l’e-mail est « Portfolio : » suivi de l’objet tapé par le visiteur. Clique sur « Répondre » : ta réponse part directement vers le visiteur.
   - **Sans JavaScript**, le formulaire marche aussi : le visiteur voit alors la page de confirmation de Web3Forms.
   - **Pour tester** : envoie-toi un message depuis le site en ligne, puis regarde ta boîte mail (et les spams la première fois).
+
+## Brancher le formulaire sur Bird
+
+Bird (bird.com) envoie l’e-mail. Sa clé est **secrète**, alors que tout le code du site est public. Le message passe donc par un petit programme, le **relais**, qui garde la clé cachée :
+
+```
+visiteur → formulaire → relais (Cloudflare) → Bird → ta boîte mail
+                 └── si Bird ne répond pas → Web3Forms (secours)
+```
+
+1. **Bird** : crée un compte sur bird.com, avec l’adresse qui doit recevoir les messages. Dans Platform tools → Developer tools → API keys, crée une clé avec le seul droit **emails : write**. Elle ne s’affiche qu’une fois.
+2. **Cloudflare** : crée un compte gratuit, puis dans Workers & Pages crée un Worker nommé `relais-portfolio`. Remplace son code par celui de `relais-bird/worker.js`, puis déploie.
+3. **Les réglages du Worker** (Settings → Variables and Secrets) :
+   - `BIRD_API_KEY`, type **Secret** : la clé Bird. Ne la colle nulle part ailleurs : ni dans le site, ni dans un message.
+   - `DESTINATAIRE`, type **Text** : l’adresse de ton compte Bird.
+4. **Vérifier** : ouvre l’adresse du Worker (`https://relais-portfolio.….workers.dev`). Elle doit afficher `"pret":true`.
+5. **Relier le site**, dans `index.html` **et** `en/index.html` :
+   - ajoute l’adresse du Worker dans la balise du formulaire : `data-relais="https://…workers.dev"` ;
+   - ajoute la même adresse dans la protection CSP, après `connect-src 'self'` ;
+   - adapte la petite mention sous le bouton (« Envoi via… »).
+
+Limites sans nom de domaine : Bird prête une adresse d’expéditeur (`onboarding@messagebird.dev`) qui n’écrit qu’aux membres vérifiés de ton compte, 50 e-mails par jour au maximum. C’est suffisant ici, puisque tu es le seul destinataire.
 
 ## Comment marchent les animations (5 techniques)
 
@@ -100,7 +127,7 @@ Aucune bibliothèque externe : le site pèse environ 100 Ko, plus les polices.
 - **Mini-terminal** : ce que tape le visiteur est affiché avec `textContent` (comme du texte), jamais avec `innerHTML` (comme du code). Sinon, quelqu’un pourrait injecter du code dans la page (faille XSS). Test fait : `<img src=x onerror=alert(1)>` s’affiche comme du texte, sans être exécuté.
 - **Liste des invités (CSP)** : en haut de `index.html`, la balise `Content-Security-Policy` dit au navigateur quelles sources sont autorisées : les fichiers du site et les polices Google. Tout le code est rangé dans des fichiers (`js/`), aucun n’est écrit directement dans la page : si un jour du code étranger s’y glissait, le navigateur refuserait de l’exécuter.
 - **Liens externes** : ils s’ouvrent dans un nouvel onglet avec `rel="noopener"`, pour que le site visité ne puisse pas agir sur le tien.
-- **Formulaire** : la protection CSP autorise l’envoi vers `api.web3forms.com` **et nulle part ailleurs** (`connect-src` pour l’envoi en coulisses, `form-action` pour l’envoi classique). Une case invisible (`botcheck`) piège les robots. Les réponses s’affichent avec `textContent`, comme dans le mini-terminal.
+- **Formulaire** : la protection CSP autorise l’envoi vers `api.web3forms.com` **et nulle part ailleurs** (`connect-src` pour l’envoi en coulisses, `form-action` pour l’envoi classique). Quand le relais Bird sera branché, son adresse s’ajoutera à cette liste. Le relais refuse tout ce qui ne vient pas du portfolio et revérifie chaque champ. Une case invisible (`botcheck`) piège les robots. Les réponses s’affichent avec `textContent`, comme dans le mini-terminal.
 - **`.gitignore`** : la liste des fichiers que Git n’envoie jamais en ligne (fichiers Windows, PDF, documents Word, `brouillons/`, `vieux SITE LR/`).
 - **Pas de serveur, pas de base de données, pas de mot de passe** : il n’y a rien à pirater côté site. Ce qu’il faut protéger, c’est ton **compte GitHub** (mot de passe unique + double authentification).
 
