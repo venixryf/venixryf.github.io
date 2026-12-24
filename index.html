@@ -27,14 +27,15 @@
        et le JavaScript en mémoire (le cache) : quand tu modifies l’un de ces fichiers,
        change ce numéro partout (par exemple la date du jour), sinon les visiteurs
        récents garderaient l’ancienne version. -->
-  <link rel="stylesheet" href="css/style.css?v=2026-12-23d">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-24">
 
   <!-- Lu avant l’affichage : prévient le CSS que JavaScript fonctionne,
        et décide s’il faut jouer l’écran d’arrivée. -->
-  <script src="js/arrivee.js?v=2026-12-23d"></script>
-  <script src="js/main.js?v=2026-12-23d" defer></script>
-  <script src="js/terminal.js?v=2026-12-23d" defer></script>
-  <script src="js/formulaire.js?v=2026-12-23d" defer></script>
+  <script src="js/arrivee.js?v=2026-12-24"></script>
+  <script src="js/main.js?v=2026-12-24" defer></script>
+  <script src="js/terminal.js?v=2026-12-24" defer></script>
+  <script src="js/formulaire.js?v=2026-12-24" defer></script>
+  <script src="js/visites.js?v=2026-12-24" defer></script>
 </head>
 <body>
   <!-- ============================================================
@@ -764,6 +765,8 @@ node1 : ok=4 <i class="modif">changed=1</i> failed=0</pre>
     <span>© <span data-annee>2026</span> Lucas R.</span>
     <span>Du câble au terminal</span>
     <a href="#accueil">Retour en haut ↑</a>
+    <!-- Compteur de visites : caché tant que le relais n’a pas répondu (js/visites.js) -->
+    <p class="footer-visites" data-visites="https://relais-portfolio.venixoff.workers.dev/visites" hidden>Visites depuis le 24 décembre 2026 : <b></b></p>
   </footer>
 
   <!-- Bouton flottant : raccourci vers le terminal -->

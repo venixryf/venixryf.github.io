@@ -39,6 +39,7 @@ Portfolio/
 ├── js/main.js       les animations liées au DÉFILEMENT + la démo WAF
 ├── js/terminal.js   le MINI-TERMINAL de la section Contact
 ├── js/formulaire.js le FORMULAIRE « Laisser un message » (au choix : e-mail par Web3Forms, ou SMS par le relais)
+├── js/visites.js    le COMPTEUR DE VISITES, tout en bas (le nombre est gardé par le relais)
 ├── cv/              la version PUBLIQUE du CV en PDF, celle que les visiteurs téléchargent
 ├── relais-bird/     le RELAIS (SMS, et Bird en option) : ce code tourne chez Cloudflare, pas dans la page
 └── assets/          (vide pour l’instant) images, polices…
@@ -132,7 +133,7 @@ Ne mets **jamais** de déclencheur « SMS reçu » : c’est ce qui créerait un
   - `INFOBIP_URL`, type **Text** : l’adresse du compte, `xxxxx.api.infobip.com`.
   - `MON_NUMERO`, type **Secret** : ton numéro de portable, celui que tu as vérifié chez Infobip.
   - `SMS_EXPEDITEUR`, type **Text** : l’expéditeur prêté par Infobip pendant l’essai (`ServiceSMS` si la variable manque).
-- `COMPTEUR`, liaison **KV namespace** vers `compteur-sms` : la mémoire du relais.
+- `COMPTEUR`, liaison **KV namespace** vers `compteur-sms` : la mémoire du relais (les SMS du jour et le nombre de visites).
 - En option, un e-mail par **Bird** : `BIRD_API_KEY` (type **Secret**, droit « emails : write » seulement) et `DESTINATAIRE` (type **Text**, l’adresse de ton compte Bird). Bird remplace alors Web3Forms, qui reste en secours.
 
 Pour vérifier : l’adresse du relais (`https://relais-portfolio.venixoff.workers.dev`) doit afficher `"sms":true`, avec `"api":true` (Infobip) ou `"telephone":true` (MacroDroid).
@@ -155,6 +156,22 @@ Pour vérifier : l’adresse du relais (`https://relais-portfolio.venixoff.worke
    - corps JSON : `{"messages":[{"sender":"EXPEDITEUR","destinations":[{"to":"336…"}],"content":{"text":"Test depuis Postman"}}]}`.
 5. Dans la réponse, regarde `status.groupName` : `PENDING` = accepté (pas encore arrivé), `REJECTED` = refusé, avec la raison dans `description`. Une erreur 401 = clé fausse.
 6. Quand ça marche, colle les mêmes réglages dans Cloudflare : le relais envoie exactement la même requête.
+
+### Pourquoi une connexion directe à Infobip
+
+Dans un programme Cloudflare, on envoie d’habitude une requête avec `fetch`. Ici, Infobip répondait **401** (refusé) à tout ce qui passait par là, alors que la même clé marchait avec `curl`. Le relais ouvre donc une connexion directe et chiffrée (`connect`), et écrit la requête lui-même, comme le fait `curl` : c’est la fonction `demanderAInfobip`.
+
+La raison probable : Infobip se méfie des adresses de sortie partagées de Cloudflare. Ce n’est pas confirmé par Infobip. Si cela ne marche plus un jour, MacroDroid prend la suite.
+
+## Le compteur de visites
+
+Tout en bas du site : « Visites depuis le 24 décembre 2026 ». À la première page ouverte dans un onglet, `js/visites.js` demande au relais (adresse `/visites`) d’ajouter 1. Ensuite, il lit seulement le nombre.
+
+- **Il compte des visites, pas des personnes** : quelqu’un qui revient dans un nouvel onglet est compté une nouvelle fois.
+- **Rien de personnel n’est gardé** : ni nom, ni adresse IP, ni cookie. Seulement un nombre et une date.
+- **500 visites comptées par jour au maximum** (`VISITES_PAR_JOUR`). La mémoire gratuite de Cloudflare accepte 1 000 écritures par jour, et il doit toujours en rester pour les SMS.
+- **Relais en panne** : la ligne reste cachée, le reste du site ne change pas.
+- **Remettre à zéro** : dans Cloudflare, ouvre la mémoire KV `compteur-sms` et supprime `visites`. Change aussi la date dans les deux pages.
 
 ## Comment marchent les animations (5 techniques)
 

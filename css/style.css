@@ -1116,6 +1116,9 @@ html:not(.js) .message-canal { display: none; }
   font: 13px var(--f-mono); color: var(--quiet);
 }
 .footer a { display: inline-block; padding-block: 10px; margin-block: -10px; color: var(--muted); }
+/* Le compteur de visites prend toute une ligne, sous le reste */
+.footer-visites { flex-basis: 100%; margin: 8px 0 0; }
+.footer-visites b { font-weight: 500; color: var(--green); }
 
 .fab {
   position: fixed; right: 18px; bottom: 18px; z-index: 40;

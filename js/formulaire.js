@@ -11,6 +11,8 @@
      Un SMS est coupé à 160 caractères : le texte complet part donc
      AUSSI par e-mail. Et si le SMS ne part pas (limite atteinte, panne),
      l’e-mail prend la suite, et le visiteur en est informé.
+     On écrit « SMS demandé », pas « envoyé » : on sait que l’opérateur
+     (ou MacroDroid) a accepté la demande, pas que le SMS est arrivé.
 
    Sans JavaScript, le formulaire marche quand même : le navigateur
    l’envoie tout seul (action="https://api.web3forms.com/submit"),
@@ -52,9 +54,9 @@
       pasRelie: '[ ERREUR ] Formulaire pas encore relié à Web3Forms. En attendant :',
       envoi: '[ .. ] Envoi en cours…',
       ok: '[ OK ] Message envoyé. Merci, je vous réponds au plus vite.',
-      okSms: '[ OK ] SMS envoyé, texte complet par e-mail. Merci, je vous réponds au plus vite.',
+      okSms: '[ OK ] Message envoyé par e-mail, et SMS demandé. Merci, je vous réponds au plus vite.',
       sansSms: '[ OK ] Le SMS n’est pas disponible pour le moment : message envoyé par e-mail. Merci, je vous réponds au plus vite.',
-      sansMail: '[ OK ] SMS envoyé, mais il est coupé à 160 caractères et la copie par e-mail n’est pas partie. Pour un long message :',
+      sansMail: '[ OK ] SMS demandé, mais la copie par e-mail n’est pas partie. Pour être sûr que votre message arrive :',
       erreur: '[ ERREUR ] Le message n’est pas parti. Vous pouvez m’écrire directement :',
     },
     en: {
@@ -62,9 +64,9 @@
       pasRelie: '[ ERROR ] This form is not connected to Web3Forms yet. In the meantime:',
       envoi: '[ .. ] Sending…',
       ok: '[ OK ] Message sent. Thank you, I’ll get back to you soon.',
-      okSms: '[ OK ] Text message sent, full text sent by email. Thank you, I’ll get back to you soon.',
+      okSms: '[ OK ] Message sent by email, and text message requested. Thank you, I’ll get back to you soon.',
       sansSms: '[ OK ] Text messages are not available right now, so it was sent by email. Thank you, I’ll get back to you soon.',
-      sansMail: '[ OK ] Text message sent, but it is cut at 160 characters and the email copy failed. For a long message:',
+      sansMail: '[ OK ] Text message requested, but the email copy failed. To make sure your message arrives:',
       erreur: '[ ERROR ] The message was not sent. You can email me directly:',
     },
   }[LANGUE];

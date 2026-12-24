@@ -19,7 +19,7 @@
 
    Ce fichier ne contient AUCUN secret. Les réglages se font dans
    Cloudflare (Settings) :
-   - COMPTEUR        (KV namespace)   : la mémoire qui compte les SMS du jour ;
+   - COMPTEUR        (KV namespace)   : la mémoire qui compte les SMS du jour et les visites ;
    - INFOBIP_API_KEY (Secret)         : la clé Infobip, droit « sms:message:send » seulement ;
    - INFOBIP_URL     (Text)           : l’adresse du compte, du type xxxxx.api.infobip.com ;
    - MON_NUMERO      (Secret)         : le numéro qui reçoit les SMS ;
@@ -32,6 +32,9 @@
                    https://bird.com/docs (POST /v1/email/messages)
                    https://wiki.macrodroid.com (Trigger: Webhook)
    ========================================================== */
+
+// La « prise » de Cloudflare : une connexion directe, sans passer par fetch().
+import { connect } from 'cloudflare:sockets';
 
 // Le seul site autorisé à utiliser ce relais.
 const SITE = 'https://venixryf.github.io';
@@ -47,6 +50,14 @@ const LIMITES = { name: 100, email: 150, objet: 120, message: 5000 };
 const SMS_PAR_JOUR = 5;             // au-delà, plus aucun SMS jusqu’au lendemain
 const SMS_PAUSE = 2 * 60 * 1000;    // au moins 2 minutes entre deux SMS
 const SMS_LONGUEUR = 160;           // 160 caractères simples = un seul SMS
+
+// La forme d’une clé Infobip : 32 caractères, un tiret, puis un identifiant.
+// On la retrouve même si « App » ou un espace a été collé avec elle.
+const FORME_CLE = /[0-9a-f]{32}-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+// LE COMPTEUR DE VISITES, tout en bas du site. 500 par jour au maximum : la mémoire
+// gratuite accepte 1 000 écritures par jour, et il doit toujours en rester pour les SMS.
+const VISITES_PAR_JOUR = 500;
 
 // Mémoire vive : bloque les demandes qui arrivent en rafale, avant même le compteur.
 let dernierSms = 0;
@@ -64,6 +75,21 @@ async function placePourUnSms(compteur) {
 
   await compteur.put('sms', JSON.stringify({ jour, nombre: nombre + 1, dernier: maintenant }));
   return true;
+}
+
+// Lit le nombre de visites, ou en ajoute une. On ne garde qu’un nombre et une date :
+// ni nom, ni adresse IP, ni cookie.
+async function compterVisites(memoire, uneDePlus) {
+  const note = (await memoire.get('visites', 'json')) || { total: 0, jour: '', duJour: 0 };
+  if (!uneDePlus) return note.total;
+
+  const jour = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+  const duJour = note.jour === jour ? note.duJour + 1 : 1;
+  if (duJour > VISITES_PAR_JOUR) return note.total;
+
+  // Deux visites dans la même seconde : l’une des deux peut être refusée. Ce n’est pas grave.
+  await memoire.put('visites', JSON.stringify({ total: note.total + 1, jour, duJour })).catch(() => {});
+  return note.total + 1;
 }
 
 // Met le numéro au format international : « 06 12… » ou « +33 6 12… » → « 33612… ».
@@ -85,11 +111,52 @@ function texteSimple(texte) {
     .trim();
 }
 
+// Parle à Infobip en connexion directe, comme le fait la commande curl.
+// Pourquoi pas fetch() ? Infobip répond « 401, clé inconnue » à tout ce que
+// Cloudflare envoie par fetch(), même avec une bonne clé. En direct, la même
+// clé est acceptée (vérifié le 24/12/2026).
+async function demanderAInfobip(adresse, cle, corps) {
+  const enOctets = new TextEncoder();
+  const contenu = enOctets.encode(JSON.stringify(corps));
+  const entetes = [
+    'POST /sms/3/messages HTTP/1.1',
+    `Host: ${adresse}`,
+    `Authorization: App ${cle}`,
+    'Content-Type: application/json',
+    'Accept: application/json',
+    `Content-Length: ${contenu.length}`,
+    'Connection: close',
+    '\r\n', // une ligne vide sépare les en-têtes du contenu
+  ].join('\r\n');
+
+  const prise = connect({ hostname: adresse, port: 443 }, { secureTransport: 'on' }); // « on » = connexion chiffrée
+  prise.closed.catch(() => {});
+  let minuteur;
+  try {
+    const tropLong = new Promise((_, refuser) => {
+      minuteur = setTimeout(() => refuser(new Error('pas de réponse en 8 secondes')), 8000);
+    });
+    const echange = (async () => {
+      const ecriture = prise.writable.getWriter();
+      await ecriture.write(enOctets.encode(entetes));
+      await ecriture.write(contenu);
+      return new Response(prise.readable).text();
+    })();
+    echange.catch(() => {});
+    // La réponse peut arriver en morceaux, séparés par leur taille : on les recolle.
+    const reponse = (await Promise.race([echange, tropLong])).replace(/\r\n[0-9a-f]+\r\n/gi, '');
+    return { statut: Number(reponse.slice(9, 12)), reponse }; // « HTTP/1.1 200 OK » → 200
+  } finally {
+    clearTimeout(minuteur);
+    prise.close().catch(() => {});
+  }
+}
+
 export default {
   async fetch(request, env) {
     const cle = (env.BIRD_API_KEY || '').trim();
     const destinataire = (env.DESTINATAIRE || '').trim();
-    const cleSms = (env.INFOBIP_API_KEY || '').trim();
+    const cleSms = ((env.INFOBIP_API_KEY || '').match(FORME_CLE) || [''])[0];
     const adresseSms = (env.INFOBIP_URL || '').trim().replace(/^https:\/\//i, '').replace(/\/+$/, '');
     const numero = numeroInternational(env.MON_NUMERO || '');
     const expediteurSms = (env.SMS_EXPEDITEUR || 'ServiceSMS').trim();
@@ -108,6 +175,21 @@ export default {
       Vary: 'Origin',
     };
     const repondre = (statut, corps) => new Response(JSON.stringify(corps), { status: statut, headers: entetes });
+
+    // Le compteur de visites, à l’adresse /visites : GET lit le nombre,
+    // POST ajoute une visite, et seulement depuis le portfolio.
+    if (new URL(request.url).pathname === '/visites') {
+      const uneDePlus = request.method === 'POST';
+      if (uneDePlus && request.headers.get('Origin') !== SITE) {
+        return repondre(403, { success: false, message: 'Origine refusée.' });
+      }
+      try {
+        return repondre(200, { visites: await compterVisites(env.COMPTEUR, uneDePlus) });
+      } catch (erreur) {
+        console.error('Compteur de visites illisible :', erreur && erreur.name);
+        return repondre(503, { success: false, message: 'Compteur indisponible.' });
+      }
+    }
 
     // Ouvrir l’adresse du relais dans un navigateur : dit seulement ce qui est prêt.
     if (request.method === 'GET') {
@@ -185,22 +267,15 @@ export default {
     // Infobip envoie le SMS par le réseau des opérateurs, toujours vers MON numéro.
     async function smsParApi(texte) {
       try {
-        const reponse = await fetch(`https://${adresseSms}/sms/3/messages`, {
-          method: 'POST',
-          headers: { Authorization: `App ${cleSms}`, 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            messages: [{ sender: expediteurSms, destinations: [{ to: numero }], content: { text: texte } }],
-          }),
-          redirect: 'manual',
-          signal: AbortSignal.timeout(8000),
+        const { statut, reponse } = await demanderAInfobip(adresseSms, cleSms, {
+          messages: [{ sender: expediteurSms, destinations: [{ to: numero }], content: { text: texte } }],
         });
         // Infobip peut répondre « 200 » et refuser quand même : on lit l’état du message.
-        const corps = await reponse.json().catch(() => null);
-        const etat = corps && corps.messages && corps.messages[0] && corps.messages[0].status;
-        if (reponse.ok && etat && (etat.groupName === 'PENDING' || etat.groupName === 'DELIVERED')) return true;
-        console.error('Infobip a refusé :', reponse.status, (etat && etat.name) || ''); // jamais la clé ni le numéro
+        const lire = (mot) => (new RegExp(`"${mot}"\\s*:\\s*"(\\w+)"`).exec(reponse) || [])[1] || '';
+        if (statut === 200 && ['PENDING', 'DELIVERED'].includes(lire('groupName'))) return true;
+        console.error('Infobip a refusé :', statut, lire('name') || lire('errorCode')); // jamais la clé ni le numéro
       } catch (erreur) {
-        console.error('Infobip injoignable :', erreur && erreur.name);
+        console.error('Infobip injoignable :', erreur && erreur.message);
       }
       return false;
     }
