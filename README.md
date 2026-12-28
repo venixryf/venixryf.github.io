@@ -41,6 +41,8 @@ Portfolio/
 ├── js/formulaire.js le FORMULAIRE « Laisser un message » (au choix : e-mail par Web3Forms, ou SMS par le relais)
 ├── js/visites.js    le COMPTEUR DE VISITES, tout en bas (le nombre est gardé par le relais)
 ├── cv/              la version PUBLIQUE du CV en PDF, celle que les visiteurs téléchargent
+├── sitemap.xml      le PLAN DU SITE pour Google (les deux pages)
+├── google2e15….html  la preuve pour Google Search Console que le site est à moi : à garder
 ├── relais-bird/     le RELAIS (SMS, et Bird en option) : ce code tourne chez Cloudflare, pas dans la page
 └── assets/          (vide pour l’instant) images, polices…
 ```
